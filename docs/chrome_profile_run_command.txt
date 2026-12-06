@@ -1,0 +1,4 @@
+DRI_PRIME=1 google-chrome \
+  --user-data-dir="$HOME/.config/chrome-webllm-nvidia" \
+  --enable-features=Vulkan \
+  --new-window https://chat.webllm.ai/

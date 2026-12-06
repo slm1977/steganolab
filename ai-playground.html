@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SteganoLab AI Playground</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        background: #101b25;
+        color: #e5edf5;
+        max-width: 950px;
+        margin: 32px auto;
+        padding: 0 20px;
+      }
+
+      h1 {
+        color: #8edbd2;
+      }
+
+      section {
+        background: #1b2b39;
+        border: 1px solid #405363;
+        border-radius: 12px;
+        padding: 18px;
+        margin: 16px 0;
+      }
+
+      label {
+        display: block;
+        margin: 10px 0 4px;
+      }
+
+      textarea,
+      select,
+      input,
+      button {
+        font: inherit;
+        color: inherit;
+        background: #101b25;
+        border: 1px solid #607787;
+        border-radius: 6px;
+        padding: 8px;
+        box-sizing: border-box;
+      }
+
+      textarea {
+        width: 100%;
+      }
+
+      button {
+        cursor: pointer;
+        margin: 5px 5px 5px 0;
+      }
+
+      button:disabled {
+        opacity: 0.4;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      small {
+        color: #b4c8d6;
+      }
+
+      #answer {
+        min-height: 80px;
+      }
+
+      #generation-status:empty {
+        margin: 0;
+      }
+
+      #model-manager summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      #cached-models {
+        overflow-wrap: anywhere;
+        padding-inline-start: 1.5rem;
+      }
+
+      progress {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SteganoLab AI Playground</h1>
+    <p>Prototipo 0.1 · Inferenza locale nel browser</p>
+
+    <section>
+      <label>Motore e dispositivo</label>
+      <select id="backend">
+        <option value="mlc">WebLLM · GPU</option>
+        <option value="wasm">Transformers.js · CPU (WASM)</option>
+        <option value="webgpu">Transformers.js · GPU</option>
+      </select>
+
+      <label>Modello (ID modificabile)</label>
+      <input id="model" style="width: 100%">
+      <div id="webgpu-options" hidden>
+        <label for="webgpu-dtype">Variante ONNX su GPU</label>
+        <select id="webgpu-dtype">
+          <option value="q4">q4</option>
+          <option value="q4f16">q4f16 (richiede shader-f16)</option>
+        </select>
+        <small>Una variante diversa può richiedere un nuovo download.</small>
+      </div>
+      <button id="load">Carica modello</button>
+      <button id="unload" disabled>Scarica dalla memoria</button>
+      <p id="switch-model-help" hidden><small>Per cambiare motore o modello, premi «Scarica dalla memoria». I file restano in cache.</small></p>
+      <progress id="progress" max="100" value="0"></progress>
+      <pre id="status">Modello non caricato. Premi «Carica modello». Il primo caricamento richiede Internet.</pre>
+    </section>
+
+    <section>
+      <details id="model-manager">
+        <summary>Model Manager · Cache e memoria</summary>
+        <p id="active-model" role="status">Nessun modello caricato in questa scheda.</p>
+        <p><small>La cache è quella di questo indirizzo nel profilo corrente. Le dimensioni indicano i byte dei file salvati. L’elenco può includere download parziali.</small></p>
+        <button id="refresh-cache" type="button">Aggiorna elenco</button>
+        <p id="cache-status" role="status"></p>
+        <ul id="cached-models"></ul>
+        <p id="cached-runtime" hidden></p>
+      </details>
+    </section>
+
+    <section>
+      <label>System prompt</label>
+      <textarea id="system" rows="3">Sei un tutor di informatica. Rispondi in italiano, in modo breve e rigoroso.</textarea>
+
+      <label>Conoscenze aggiuntive (inserimento manuale, non RAG automatico)</label>
+      <textarea id="knowledge" rows="3"></textarea>
+
+      <label>Temperatura</label>
+      <input id="temp" type="number" min="0" max="2" step="0.1" value="0">
+
+      <label>Massimo token generati</label>
+      <input id="max" type="number" min="1" max="2048" value="128">
+
+      <label>Domanda</label>
+      <textarea id="question" rows="3">Spiega la differenza tra un bit e un byte.</textarea>
+      <button id="send" disabled>Invia</button>
+      <button id="stop" hidden>Interrompi</button>
+      <button id="clear">Nuova conversazione</button>
+      <p id="send-help"><small>Carica un modello per abilitare «Invia».</small></p>
+      <p id="generation-status" role="status"></p>
+      <pre id="answer"></pre>
+      <pre id="metrics"></pre>
+    </section>
+
+    <section>
+      <h2>Registro eventi</h2>
+      <pre id="log"></pre>
+    </section>
+
+    <script type="module">
+      import { inspectModelCache, deleteCachedModel } from './ai-model-cache.mjs';
+
+      const $ = (id) => document.getElementById(id);
+      let engine = null;
+      let wasmWorker = null;
+      let cancelGeneration = null;
+      let kind = null;
+      let busy = false;
+      let history = [];
+      let activeModel = null;
+      let inventory = null;
+      let cacheBusy = false;
+      let deletingCache = false;
+
+      const log = (s) => {
+        $('log').textContent += new Date().toLocaleTimeString() + ' ' + s + '\n';
+      };
+
+      const status = (s) => {
+        $('status').textContent = s;
+      };
+
+      function controls() {
+        const loaded = Boolean(engine || wasmWorker);
+        for (const id of ['backend', 'model', 'load']) {
+          $(id).disabled = busy || loaded || deletingCache;
+        }
+        $('webgpu-dtype').disabled = $('model').disabled;
+
+        $('unload').disabled = busy || !loaded || deletingCache;
+        $('switch-model-help').hidden = !activeModel;
+        $('send').disabled = busy || !loaded || deletingCache;
+        $('send-help').hidden = loaded;
+        $('stop').hidden = !cancelGeneration;
+        $('clear').disabled = busy;
+        updateModelManager();
+      }
+
+      function isActiveModel(model) {
+        return activeModel?.family === model.family && activeModel?.repo === model.id;
+      }
+
+      function updateModelManager() {
+        $('active-model').textContent = activeModel
+          ? `${activeModel.id} · ${activeModel.family} · ${activeModel.device}`
+          : 'Nessun modello caricato in questa scheda.';
+        $('refresh-cache').disabled = busy || cacheBusy;
+        for (const button of $('cached-models').querySelectorAll('button')) {
+          button.disabled = busy || cacheBusy || isActiveModel(button.dataset);
+        }
+      }
+
+      function formatCacheSize({ bytes, unknown }) {
+        let value = bytes;
+        let unit = 'B';
+        for (const next of ['KiB', 'MiB', 'GiB', 'TiB']) {
+          if (value < 1024) break;
+          value /= 1024;
+          unit = next;
+        }
+        const size = value.toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' ' + unit;
+        if (!unknown) return size;
+        return bytes ? `almeno ${size} (${unknown} file non misurabili)` : 'dimensione non disponibile';
+      }
+
+      function renderCache() {
+        const list = $('cached-models');
+        list.replaceChildren();
+        const runtime = $('cached-runtime');
+        runtime.hidden = !inventory?.runtime.files;
+        if (!inventory) return;
+        runtime.textContent = `Librerie WASM di WebLLM, anche condivise: ${formatCacheSize(inventory.runtime)}. Restano in cache quando elimini un modello.`;
+        for (const model of inventory.models) {
+          const item = document.createElement('li');
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'Elimina dalla cache';
+          remove.setAttribute('aria-label', `Elimina dalla cache ${model.id} di ${model.family}`);
+          remove.dataset.family = model.family;
+          remove.dataset.id = model.id;
+          remove.onclick = () => removeCachedModel(model);
+          const state = isActiveModel(model) ? activeModel.device : 'Solo cache in questa scheda';
+          item.append(`${model.id} · ${model.family} · ${formatCacheSize(model)} · ${model.files} file · ${state} `, remove);
+          list.append(item);
+        }
+        updateModelManager();
+      }
+
+      async function refreshCache(message = '') {
+        if (cacheBusy || busy) return;
+        cacheBusy = true;
+        updateModelManager();
+        const output = $('cache-status');
+        output.textContent = 'Lettura della cache locale…';
+        try {
+          inventory = await inspectModelCache(window.caches);
+          const count = inventory.models.length;
+          output.textContent = [message, count ? `Modelli con file in cache: ${count}.` : 'Nessun modello riconosciuto in cache.']
+            .filter(Boolean).join(' ');
+        } catch (error) {
+          inventory = null;
+          output.textContent = 'Cache non accessibile in questo contesto del browser.';
+          log(String(error));
+        } finally {
+          cacheBusy = false;
+          renderCache();
+          updateModelManager();
+        }
+      }
+
+      async function removeCachedModel(model) {
+        if (busy || cacheBusy || isActiveModel(model)) return;
+        if (!window.confirm(`Eliminare i file in cache di ${model.id} (${model.family})? Per riusarlo servirà scaricarli di nuovo.`)) return;
+        deletingCache = cacheBusy = true;
+        controls();
+        let message;
+        try {
+          const { removed, failed } = await deleteCachedModel(window.caches, model);
+          message = failed ? `File eliminati: ${removed}. Eliminazione non riuscita per ${failed} file.` : `File eliminati: ${removed}.`;
+        } catch (error) {
+          message = 'Eliminazione incompleta. Controlla l’elenco aggiornato.';
+          log(String(error));
+        } finally {
+          deletingCache = cacheBusy = false;
+          controls();
+          await refreshCache(message);
+        }
+      }
+
+      $('refresh-cache').onclick = () => refreshCache();
+      $('model-manager').ontoggle = () => {
+        if ($('model-manager').open) refreshCache();
+      };
+
+      function generationStatus(message) {
+        const output = $('generation-status');
+        if (output.textContent !== message) output.textContent = message;
+      }
+
+      function modelProgress({ status: phase, file, progress }) {
+        const hasProgress = Number.isFinite(progress);
+        status(`${phase} ${file || ''} ${hasProgress ? progress.toFixed(1) : ''}`);
+        if (hasProgress) {
+          $('progress').value = progress;
+        }
+      }
+
+      function releaseWasm() {
+        wasmWorker?.terminate();
+        wasmWorker = null;
+        if (kind === 'wasm') activeModel = null;
+      }
+
+      function runWasm(command, payload, onUpdate) {
+        const worker = wasmWorker;
+        return new Promise((resolve, reject) => {
+          worker.onmessage = ({ data }) => {
+            if (data.type === 'result') {
+              resolve(data.answer);
+            } else if (data.type === 'error') {
+              reject(new Error(data.message));
+            } else {
+              onUpdate(data);
+            }
+          };
+          worker.onerror = (event) => {
+            releaseWasm();
+            reject(new Error(event.message || 'Il worker CPU non risponde.'));
+          };
+          if (command === 'generate') {
+            cancelGeneration = () => {
+              releaseWasm();
+              reject(new DOMException('Generazione interrotta.', 'AbortError'));
+            };
+            controls();
+          }
+          worker.postMessage({ command, ...payload });
+        }).finally(() => {
+          worker.onmessage = null;
+          worker.onerror = null;
+          cancelGeneration = null;
+        });
+      }
+
+      function modelDefault() {
+        $('webgpu-options').hidden = $('backend').value !== 'webgpu';
+        $('model').value = $('backend').value === 'mlc'
+          ? 'Llama-3.2-1B-Instruct-q4f16_1-MLC'
+          : 'onnx-community/Llama-3.2-1B-Instruct';
+      }
+
+      $('backend').onchange = modelDefault;
+      modelDefault();
+      controls();
+
+      $('load').onclick = async () => {
+        busy = true;
+        controls();
+        const start = performance.now();
+        kind = $('backend').value;
+        const dtype = kind === 'webgpu' ? $('webgpu-dtype').value : 'q4';
+        const backendLabel = $('backend').selectedOptions[0].textContent
+          + (kind === 'webgpu' ? ` (${dtype})` : '');
+        const modelId = $('model').value;
+        let repo = modelId;
+        $('progress').value = 0;
+        generationStatus('');
+        log(`Caricamento di ${modelId} con ${backendLabel}`);
+
+        try {
+          status('Caricamento…');
+
+          if (kind === 'mlc') {
+            const { CreateMLCEngine, prebuiltAppConfig } = await import('https://esm.run/@mlc-ai/web-llm@0.2.79');
+            const record = prebuiltAppConfig?.model_list.find(model => model.model_id === modelId);
+            if (record) {
+              repo = new URL(record.model, location.href).pathname.split('/resolve/')[0].replace(/^\/|\/$/g, '');
+            }
+            engine = await CreateMLCEngine(modelId, {
+              initProgressCallback: (p) => {
+                status(p.text);
+                $('progress').value = p.progress * 100;
+              },
+            });
+          } else if (kind === 'wasm') {
+            wasmWorker = new Worker('./ai-playground-wasm.js', { type: 'module' });
+            await runWasm('load', { model: modelId }, ({ progress }) => modelProgress(progress));
+          } else {
+            status('Verifica dell’adattatore WebGPU…');
+            const adapter = await navigator.gpu?.requestAdapter();
+            if (!adapter) throw new Error('Nessun adattatore WebGPU disponibile.');
+            if (dtype === 'q4f16' && !adapter.features.has('shader-f16')) {
+              throw new Error('L’adattatore WebGPU non supporta shader-f16, richiesto dalla variante q4f16.');
+            }
+            status('Avvio di Transformers.js su GPU…');
+            const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+            engine = await pipeline('text-generation', modelId, {
+              device: kind,
+              dtype,
+              progress_callback: modelProgress,
+            });
+          }
+
+          activeModel = {
+            id: modelId,
+            repo,
+            family: kind === 'mlc' ? 'WebLLM' : 'Transformers.js',
+            device: kind === 'wasm' ? 'In RAM (CPU)' : 'Su GPU (VRAM o memoria condivisa)',
+          };
+          $('progress').value = 100;
+          status('Modello pronto');
+          log(`Caricato in ${((performance.now() - start) / 1000).toFixed(1)} s`);
+        } catch (e) {
+          const lastProgress = $('status').textContent.trim();
+          const elapsed = ((performance.now() - start) / 1000).toFixed(1);
+          const message = `Caricamento fallito con ${backendLabel}.`;
+          engine = null;
+          releaseWasm();
+          $('progress').value = 0;
+          status(`${message}\nUltimo stato: ${lastProgress}\n${String(e)}`);
+          generationStatus(`${message} Vedi i dettagli nel riquadro di caricamento o nel registro eventi.`);
+          log(`${message} Modello: ${modelId}. Tempo: ${elapsed} s. Ultimo stato: ${lastProgress}. ${String(e)}`);
+          console.error(message, e);
+        } finally {
+          busy = false;
+          controls();
+          renderCache();
+          if ($('model-manager').open) refreshCache();
+        }
+      };
+
+      $('unload').onclick = async () => {
+        busy = true;
+        controls();
+
+        try {
+          if (kind === 'mlc') {
+            await engine.unload();
+          } else if (kind === 'wasm') {
+            releaseWasm();
+          } else {
+            await engine.dispose();
+          }
+
+          log('Modello rilasciato; cache non cancellata');
+        } catch (e) {
+          log(String(e));
+        } finally {
+          engine = null;
+          activeModel = null;
+          busy = false;
+          status('Modello non caricato');
+          $('progress').value = 0;
+          controls();
+          renderCache();
+        }
+      };
+
+      $('stop').onclick = () => cancelGeneration?.();
+
+      $('clear').onclick = () => {
+        history = [];
+        $('answer').textContent = '';
+        $('metrics').textContent = '';
+        generationStatus('');
+      };
+
+      $('send').onclick = async () => {
+        const q = $('question').value.trim();
+
+        if (!q) {
+          generationStatus('Scrivi una domanda prima di inviare.');
+          $('question').focus();
+          return;
+        }
+
+        busy = true;
+        controls();
+        $('metrics').textContent = '';
+        status('Modello pronto');
+        generationStatus(kind === 'wasm'
+          ? 'Generazione su CPU in corso. Il primo testo può richiedere tempo…'
+          : 'Generazione in corso…');
+        const start = performance.now();
+        const previousAnswer = $('answer').textContent;
+        const turn = previousAnswer + '\nStudente: ' + q + '\nTutor: ';
+        const messages = [
+          { role: 'system', content: $('system').value + '\n' + $('knowledge').value },
+          ...history,
+          { role: 'user', content: q },
+        ];
+        const temperature = Number($('temp').value);
+        const max = Number($('max').value);
+        let answer = '';
+
+        try {
+          if (
+            !Number.isFinite(temperature)
+            || temperature < 0
+            || temperature > 2
+            || !Number.isInteger(max)
+            || max < 1
+            || max > 2048
+          ) {
+            throw Error('Parametri non validi');
+          }
+
+          if (kind === 'mlc') {
+            const r = await engine.chat.completions.create({
+              messages,
+              temperature,
+              top_p: 1,
+              max_tokens: max,
+            });
+            answer = r.choices[0].message.content || '';
+            const n = r.usage?.completion_tokens;
+
+            $('metrics').textContent = n
+              ? `${n} token · ${(n / ((performance.now() - start) / 1000)).toFixed(2)} token/s complessivi (incluso prefill)`
+              : '';
+          } else if (kind === 'wasm') {
+            $('answer').textContent = turn;
+            answer = await runWasm('generate', { messages, max, temperature }, ({ text }) => {
+              generationStatus('Risposta in arrivo…');
+              $('answer').textContent += text;
+            });
+          } else {
+            const r = await engine(messages, {
+              max_new_tokens: max,
+              do_sample: temperature > 0,
+              ...(temperature > 0 ? { temperature, top_p: 1 } : {}),
+            });
+            const g = r[0].generated_text;
+            answer = Array.isArray(g) ? g.at(-1).content : String(g);
+          }
+
+          if (!answer.trim()) throw Error('Il modello ha restituito una risposta vuota.');
+          $('answer').textContent = turn + answer + '\n';
+          history.push(
+            { role: 'user', content: q },
+            { role: 'assistant', content: answer },
+          );
+          const metrics = $('metrics').textContent;
+          $('metrics').textContent = (metrics ? metrics + ' · ' : '') +
+            'Tempo totale: ' + ((performance.now() - start) / 1000).toFixed(2) + ' s';
+          generationStatus('Risposta completata.');
+          log('Risposta completata');
+        } catch (e) {
+          $('answer').textContent = previousAnswer;
+          const workerReleased = kind === 'wasm' && !wasmWorker;
+          const interrupted = workerReleased && e.name === 'AbortError';
+          const message = interrupted ? e.message : 'Errore di inferenza: ' + (e.message || String(e));
+          if (workerReleased) {
+            status('Modello non caricato');
+            $('progress').value = 0;
+            renderCache();
+          }
+          generationStatus(workerReleased ? message + ' Carica il modello per riprovare.' : message);
+          log(message);
+        } finally {
+          busy = false;
+          controls();
+        }
+      };
+    </script>
+  </body>
+</html>

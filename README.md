@@ -38,6 +38,12 @@ Le missioni sono esercizi sintetici pubblici: la steganografia non cifra né aut
 
 ## Documentazione
 
+Il prototipo separato [AI Playground](ai-playground.html) si apre dal server locale. Il primo caricamento del modello richiede Internet, mentre l’inferenza avviene nel browser. Su CPU (WASM) il primo testo può richiedere tempo. Per una prova breve imposta 32 token. «Interrompi» libera il modello dalla memoria, quindi occorre caricarlo di nuovo per riprovare. La cache del browser resta disponibile.
+
+Su **Transformers.js · GPU** puoi scegliere la variante ONNX `q4` o `q4f16`. La seconda richiede che il modello offra quella variante e l’adattatore WebGPU supporti `shader-f16`. Se i file della variante scelta mancano dalla cache, il caricamento richiede Internet. Dopo un errore del runtime GPU, ricarica la pagina prima di provare l’altra variante.
+
+Apri **Model Manager · Cache e memoria** per vedere i file dei modelli Hugging Face nelle cache WebLLM e Transformers.js. Il pannello somma i byte dei file leggibili, anche se il download è parziale. Le dimensioni escludono lo spazio aggiuntivo usato dal browser per la gestione della cache. Lo stato RAM o GPU si riferisce al modello caricato nella scheda corrente, senza misurarne la memoria effettiva. Scaricalo dalla memoria prima di usare **Elimina dalla cache**. L’eliminazione riguarda i file del modello selezionato. Le librerie WASM di WebLLM restano disponibili per gli altri modelli. Il pannello accede solo a Cache Storage per l’origine corrente (protocollo, host e porta) nel profilo in uso.
+
 - [Guida per studenti](guide.html) · [Guida didattica per il docente](docs/TEACHING_GUIDE.md)
 - [Specifica tecnica](docs/TECHNICAL_SPECIFICATION.md) · [Codec e dipendenza Pako](vendor/README.md)
 - [Istruzioni per il tutor separato](agent/STEGANOLAB_AGENT.md) · [Changelog](CHANGELOG.md)
