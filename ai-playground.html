@@ -112,6 +112,7 @@
         <small>Una variante diversa può richiedere un nuovo download.</small>
       </div>
       <button id="load">Carica modello</button>
+      <button id="cancel-load" type="button" hidden>Interrompi caricamento</button>
       <button id="unload" disabled>Scarica dalla memoria</button>
       <p id="switch-model-help" hidden><small>Per cambiare motore o modello, premi «Scarica dalla memoria». I file restano in cache.</small></p>
       <progress id="progress" max="100" value="0"></progress>
@@ -166,6 +167,8 @@
       let engine = null;
       let wasmWorker = null;
       let cancelGeneration = null;
+      let cancelLoad = null;
+      let cancelWasmLoad = null;
       let kind = null;
       let busy = false;
       let history = [];
@@ -194,6 +197,7 @@
         $('send').disabled = busy || !loaded || deletingCache;
         $('send-help').hidden = loaded;
         $('stop').hidden = !cancelGeneration;
+        $('cancel-load').hidden = !cancelLoad;
         $('clear').disabled = busy;
         updateModelManager();
       }
@@ -335,11 +339,17 @@
               reject(new DOMException('Generazione interrotta.', 'AbortError'));
             };
             controls();
+          } else if (command === 'load') {
+            cancelWasmLoad = () => {
+              releaseWasm();
+              reject(new DOMException('Caricamento interrotto.', 'AbortError'));
+            };
           }
           worker.postMessage({ command, ...payload });
         }).finally(() => {
           worker.onmessage = null;
           worker.onerror = null;
+          cancelWasmLoad = null;
           cancelGeneration = null;
         });
       }
@@ -357,6 +367,12 @@
 
       $('load').onclick = async () => {
         busy = true;
+        let loadCancelled = false;
+        cancelLoad = () => {
+          loadCancelled = true;
+          if (kind === 'wasm') cancelWasmLoad?.();
+          window.stop();
+        };
         controls();
         const start = performance.now();
         kind = $('backend').value;
@@ -374,34 +390,49 @@
 
           if (kind === 'mlc') {
             const { CreateMLCEngine, prebuiltAppConfig } = await import('https://esm.run/@mlc-ai/web-llm@0.2.79');
+            if (loadCancelled) throw new DOMException('Caricamento interrotto.', 'AbortError');
             const record = prebuiltAppConfig?.model_list.find(model => model.model_id === modelId);
             if (record) {
               repo = new URL(record.model, location.href).pathname.split('/resolve/')[0].replace(/^\/|\/$/g, '');
             }
-            engine = await CreateMLCEngine(modelId, {
+            const loadedEngine = await CreateMLCEngine(modelId, {
               initProgressCallback: (p) => {
                 status(p.text);
                 $('progress').value = p.progress * 100;
               },
             });
+            if (loadCancelled) {
+              await loadedEngine.unload();
+              throw new DOMException('Caricamento interrotto.', 'AbortError');
+            }
+            engine = loadedEngine;
           } else if (kind === 'wasm') {
             wasmWorker = new Worker('./ai-playground-wasm.js', { type: 'module' });
             await runWasm('load', { model: modelId }, ({ progress }) => modelProgress(progress));
           } else {
             status('Verifica dell’adattatore WebGPU…');
             const adapter = await navigator.gpu?.requestAdapter();
+            if (loadCancelled) throw new DOMException('Caricamento interrotto.', 'AbortError');
             if (!adapter) throw new Error('Nessun adattatore WebGPU disponibile.');
             if (dtype === 'q4f16' && !adapter.features.has('shader-f16')) {
               throw new Error('L’adattatore WebGPU non supporta shader-f16, richiesto dalla variante q4f16.');
             }
             status('Avvio di Transformers.js su GPU…');
             const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
-            engine = await pipeline('text-generation', modelId, {
+            if (loadCancelled) throw new DOMException('Caricamento interrotto.', 'AbortError');
+            const loadedEngine = await pipeline('text-generation', modelId, {
               device: kind,
               dtype,
               progress_callback: modelProgress,
             });
+            if (loadCancelled) {
+              await loadedEngine.dispose();
+              throw new DOMException('Caricamento interrotto.', 'AbortError');
+            }
+            engine = loadedEngine;
           }
+
+          if (loadCancelled) throw new DOMException('Caricamento interrotto.', 'AbortError');
 
           activeModel = {
             id: modelId,
@@ -413,6 +444,14 @@
           status('Modello pronto');
           log(`Caricato in ${((performance.now() - start) / 1000).toFixed(1)} s`);
         } catch (e) {
+          if (loadCancelled) {
+            engine = null;
+            releaseWasm();
+            $('progress').value = 0;
+            status('Caricamento interrotto. I file già scaricati possono restare nella cache.');
+            log(`Caricamento di ${modelId} interrotto dall’utente; i file parziali possono restare in cache.`);
+            return;
+          }
           const lastProgress = $('status').textContent.trim();
           const elapsed = ((performance.now() - start) / 1000).toFixed(1);
           const message = `Caricamento fallito con ${backendLabel}.`;
@@ -424,12 +463,15 @@
           log(`${message} Modello: ${modelId}. Tempo: ${elapsed} s. Ultimo stato: ${lastProgress}. ${String(e)}`);
           console.error(message, e);
         } finally {
+          cancelLoad = null;
           busy = false;
           controls();
           renderCache();
           if ($('model-manager').open) refreshCache();
         }
       };
+
+      $('cancel-load').onclick = () => cancelLoad?.();
 
       $('unload').onclick = async () => {
         busy = true;

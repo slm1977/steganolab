@@ -38,7 +38,7 @@ Le missioni sono esercizi sintetici pubblici: la steganografia non cifra né aut
 
 ## Documentazione
 
-Il prototipo separato [AI Playground](ai-playground.html) si apre dal server locale. Il primo caricamento del modello richiede Internet, mentre l’inferenza avviene nel browser. Su CPU (WASM) il primo testo può richiedere tempo. Per una prova breve imposta 32 token. «Interrompi» libera il modello dalla memoria, quindi occorre caricarlo di nuovo per riprovare. La cache del browser resta disponibile.
+Il prototipo separato [AI Playground](ai-playground.html) si apre dal server locale. Il primo caricamento del modello richiede Internet, mentre l’inferenza avviene nel browser. Usa «Interrompi caricamento» per fermare un download in corso; i file già scaricati o parziali possono restare nella cache. Su CPU (WASM) il primo testo può richiedere tempo. Per una prova breve imposta 32 token. «Interrompi» durante la generazione CPU libera il modello dalla memoria, quindi occorre caricarlo di nuovo per riprovare. La cache del browser resta disponibile.
 
 Su **Transformers.js · GPU** puoi scegliere la variante ONNX `q4` o `q4f16`. La seconda richiede che il modello offra quella variante e l’adattatore WebGPU supporti `shader-f16`. Se i file della variante scelta mancano dalla cache, il caricamento richiede Internet. Dopo un errore del runtime GPU, ricarica la pagina prima di provare l’altra variante.
 
