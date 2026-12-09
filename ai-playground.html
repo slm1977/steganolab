@@ -131,7 +131,13 @@
       </details>
     </section>
 
-    <section>
+    <label for="playground-mode">Modalità</label>
+    <select id="playground-mode">
+      <option value="conversation">Conversazione</option>
+      <option value="function-call">Function Calling (sperimentale)</option>
+    </select>
+
+    <section id="conversation-panel">
       <label>System prompt</label>
       <textarea id="system" rows="3">Sei un tutor di informatica. Rispondi in italiano, in modo breve e rigoroso.</textarea>
 
@@ -155,6 +161,34 @@
       <pre id="metrics"></pre>
     </section>
 
+    <section id="function-panel" hidden>
+      <p>Simulazione con FunctionGemma 270M su CPU (WASM). Le chiamate vengono solo validate.</p>
+      <p id="fc-model-help" role="status"></p>
+      <label for="fc-tools">Definizioni degli strumenti (JSON)</label>
+      <button id="fc-preset-one" type="button">Preset showBitPlane</button>
+      <button id="fc-preset-all" type="button">Preset sei strumenti</button>
+      <textarea id="fc-tools" rows="10" spellcheck="false"></textarea>
+      <label for="fc-temp">Temperatura</label>
+      <input id="fc-temp" type="number" min="0" max="2" step="0.1" value="0">
+      <label for="fc-max">Massimo nuovi token</label>
+      <input id="fc-max" type="number" min="1" max="2048" value="64">
+      <label for="fc-question">Domanda</label>
+      <textarea id="fc-question" rows="3">Mostrami il piano del bit meno significativo del canale verde.</textarea>
+      <button id="fc-send" type="button" disabled>Prova chiamata</button>
+      <button id="fc-stop" type="button" hidden>Interrompi</button>
+      <button id="fc-clear" type="button">Nuova prova</button>
+      <p id="fc-status" role="status"></p>
+      <details>
+        <summary>Prompt effettivo</summary>
+        <pre id="fc-prompt"></pre>
+      </details>
+      <h3>Output grezzo</h3>
+      <pre id="fc-raw"></pre>
+      <h3>Output interpretato</h3>
+      <pre id="fc-parsed"></pre>
+      <pre id="fc-metrics"></pre>
+    </section>
+
     <section>
       <h2>Registro eventi</h2>
       <pre id="log"></pre>
@@ -162,6 +196,9 @@
 
     <script type="module">
       import { inspectModelCache, deleteCachedModel } from './ai-model-cache.mjs';
+      import {
+        FUNCTION_GEMMA_MODEL, FUNCTION_GEMMA_PRESETS, validateFunctionGemmaOptions, validateTools,
+      } from './ai-functiongemma.mjs';
 
       const $ = (id) => document.getElementById(id);
       let engine = null;
@@ -185,6 +222,10 @@
         $('status').textContent = s;
       };
 
+      function functionModelReady() {
+        return kind === 'wasm' && wasmWorker && activeModel?.id === FUNCTION_GEMMA_MODEL;
+      }
+
       function controls() {
         const loaded = Boolean(engine || wasmWorker);
         for (const id of ['backend', 'model', 'load']) {
@@ -199,6 +240,18 @@
         $('stop').hidden = !cancelGeneration;
         $('cancel-load').hidden = !cancelLoad;
         $('clear').disabled = busy;
+        const functionMode = $('playground-mode').value === 'function-call';
+        $('playground-mode').disabled = busy;
+        $('conversation-panel').hidden = functionMode;
+        $('function-panel').hidden = !functionMode;
+        const functionReady = functionModelReady();
+        $('fc-send').disabled = busy || deletingCache || !functionReady;
+        $('fc-stop').hidden = !cancelGeneration;
+        for (const id of ['fc-tools', 'fc-preset-one', 'fc-preset-all', 'fc-temp', 'fc-max', 'fc-question', 'fc-clear']) {
+          $(id).disabled = busy;
+        }
+        $('fc-model-help').textContent = functionReady ? ''
+          : `Seleziona Transformers.js · CPU (WASM) e carica ${FUNCTION_GEMMA_MODEL}.`;
         updateModelManager();
       }
 
@@ -322,9 +375,12 @@
         return new Promise((resolve, reject) => {
           worker.onmessage = ({ data }) => {
             if (data.type === 'result') {
-              resolve(data.answer);
+              resolve(command === 'function-call' ? data : data.answer);
             } else if (data.type === 'error') {
-              reject(new Error(data.message));
+              const error = new Error(data.message);
+              error.phase = data.phase;
+              if (data.stack) error.stack = data.stack;
+              reject(error);
             } else {
               onUpdate(data);
             }
@@ -333,7 +389,7 @@
             releaseWasm();
             reject(new Error(event.message || 'Il worker CPU non risponde.'));
           };
-          if (command === 'generate') {
+          if (command === 'generate' || command === 'function-call') {
             cancelGeneration = () => {
               releaseWasm();
               reject(new DOMException('Generazione interrotta.', 'AbortError'));
@@ -362,6 +418,7 @@
       }
 
       $('backend').onchange = modelDefault;
+      $('playground-mode').onchange = controls;
       modelDefault();
       controls();
 
@@ -501,6 +558,82 @@
       };
 
       $('stop').onclick = () => cancelGeneration?.();
+      $('fc-stop').onclick = () => cancelGeneration?.();
+
+      function loadToolPreset(tools) {
+        $('fc-tools').value = JSON.stringify(tools, null, 2);
+      }
+
+      function clearFunctionResult() {
+        for (const id of ['fc-status', 'fc-prompt', 'fc-raw', 'fc-parsed', 'fc-metrics']) $(id).textContent = '';
+      }
+
+      function showFunctionMetrics(metrics) {
+        const seconds = ms => (ms / 1000).toFixed(2) + ' s';
+        const rate = metrics.generationMs > 0
+          ? `${(metrics.outputTokens * 1000 / metrics.generationMs).toFixed(2)} token/s fino a fine generazione (incluso prefill)`
+          : 'Token/s non misurabili';
+        const stop = metrics.reachedLimit ? 'limite di nuovi token' : `token di arresto ${metrics.stopId}`;
+        $('fc-metrics').textContent = [
+          `${metrics.model} · Transformers.js ${metrics.runtimeVersion} · CPU (${metrics.device.toUpperCase()}) · ${metrics.dtype}`,
+          `Temperatura ${metrics.temperature} · massimo ${metrics.max} nuovi token`,
+          `${metrics.inputTokens} token in ingresso · ${metrics.outputTokens} in uscita · ${rate}`,
+          `Primo token: ${metrics.firstTokenMs === null ? 'non misurabile' : seconds(metrics.firstTokenMs)}`,
+          `Tempo totale nel worker: ${seconds(metrics.totalMs)} · stop: ${stop}`,
+        ].join('\n');
+      }
+
+      loadToolPreset(FUNCTION_GEMMA_PRESETS.slice(0, 1));
+      $('fc-preset-one').onclick = () => loadToolPreset(FUNCTION_GEMMA_PRESETS.slice(0, 1));
+      $('fc-preset-all').onclick = () => loadToolPreset(FUNCTION_GEMMA_PRESETS);
+      $('fc-clear').onclick = clearFunctionResult;
+
+      $('fc-send').onclick = async () => {
+        if (busy || deletingCache || !functionModelReady()) return;
+        clearFunctionResult();
+        let phase = 'validazione';
+        try {
+          const question = $('fc-question').value.trim();
+          if (!question) throw new Error('Scrivi una domanda prima di avviare la prova.');
+          const tools = validateTools(JSON.parse($('fc-tools').value));
+          const temperature = $('fc-temp').valueAsNumber;
+          const max = $('fc-max').valueAsNumber;
+          validateFunctionGemmaOptions(temperature, max);
+          busy = true;
+          controls();
+          phase = 'worker CPU';
+          $('fc-status').textContent = 'Generazione su CPU in corso…';
+          const { raw, interpretation, metrics } = await runWasm('function-call',
+            { question, tools, max, temperature }, (update) => {
+              if (update.type === 'prompt') $('fc-prompt').textContent = update.prompt;
+              if (update.type === 'first-token') $('fc-status').textContent = 'Primo token ricevuto…';
+            });
+          $('fc-raw').textContent = raw;
+          $('fc-parsed').textContent = interpretation.status === 'valid'
+            ? JSON.stringify({ funzione: interpretation.name, parametri: interpretation.arguments }, null, 2)
+            : '';
+          const outcome = interpretation.status === 'invalid'
+            ? 'Chiamata rifiutata. '
+            : interpretation.status === 'incomplete' ? 'Chiamata incompleta. ' : '';
+          $('fc-status').textContent = outcome + interpretation.message;
+          showFunctionMetrics(metrics);
+          log(`Function Calling · ${outcome}${interpretation.message}`);
+        } catch (error) {
+          const released = busy && !wasmWorker;
+          const interrupted = error.name === 'AbortError';
+          const message = interrupted ? error.message : `Errore (${error.phase || phase}): ${error.message}`;
+          if (released) {
+            status('Modello non caricato');
+            $('progress').value = 0;
+            renderCache();
+          }
+          $('fc-status').textContent = released ? message + ' Carica il modello per riprovare.' : message;
+          log(interrupted ? message : `${message}\n${error.stack || ''}`);
+        } finally {
+          busy = false;
+          controls();
+        }
+      };
 
       $('clear').onclick = () => {
         history = [];

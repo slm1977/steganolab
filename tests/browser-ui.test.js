@@ -12,7 +12,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'steganolab-ui-'));
 const browserPath = process.env.BROWSER || 'google-chrome';
 const requests = [];
 let browser, timer, finished = false, stderr = '';
-const types = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.md': 'text/plain; charset=utf-8'};
+const types = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.md': 'text/plain; charset=utf-8'};
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
@@ -49,12 +49,21 @@ const server = http.createServer((req, res) => {
   try { relative = decodeURIComponent(url.pathname.slice('/deploy/'.length)); } catch (_) { res.writeHead(400); res.end(); return; }
   const filename = path.resolve(root, relative);
   if (!filename.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
-  if (relative === 'index.html' || relative === 'guide.html') {
+  if (relative === 'index.html' || relative === 'guide.html' || relative === 'ai-playground.html') {
     // Installazione delle sonde prima degli script, senza modificare il file reale.
     fs.readFile(filename, 'utf8', (err, html) => {
       if (err) { res.writeHead(500); res.end(String(err)); return; }
       res.setHeader('Content-Type', types['.html']);
       res.end(html.replace('<head>', '<head><script src="/hook.js"></script>'));
+    });
+  } else if (relative === 'ai-playground-wasm.js') {
+    fs.readFile(filename, 'utf8', (err, worker) => {
+      if (err) { res.writeHead(404); res.end(); return; }
+      res.setHeader('Content-Type', types['.js']);
+      res.end(worker.replace(
+        'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2',
+        './tests/fixtures/functiongemma-runtime.mjs',
+      ));
     });
   } else serve(filename, res);
 });

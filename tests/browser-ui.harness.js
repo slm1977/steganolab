@@ -15,12 +15,12 @@
     while (performance.now() < until) { if (fn()) return; await new Promise(resolve => setTimeout(resolve, 20)); }
     throw Error('Timeout: ' + message);
   };
-  async function fresh(width = 1200) {
+  async function fresh(width = 1200, page = 'index.html') {
     frame.style.width = width + 'px';
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(Error('Timeout caricamento iframe')), 5000);
       frame.onload = () => { clearTimeout(timer); resolve(); };
-      frame.src = '/deploy/index.html?test=' + Math.random();
+      frame.src = `/deploy/${page}?test=` + Math.random();
     });
     w = frame.contentWindow; d = w.document; $ = id => d.getElementById(id);
     assert($('status'), 'UI non inizializzata');
@@ -41,8 +41,8 @@
     const item = w.__downloads[index]; assert(item, 'download non intercettato'); equal(item.name, name, 'nome download'); assert(item.blob instanceof w.Blob, 'Blob mancante'); equal(item.blob.type, 'image/png', 'MIME PNG');
     return {image: w.PngCodec.decode(await item.blob.arrayBuffer()), blob: item.blob};
   }
-  async function scenario(name, fn, width) {
-    try { await fresh(width); await fn(); await new Promise(resolve => setTimeout(resolve, 30)); equal(w.__uiErrors.join(' | '), '', 'errori console / eccezioni UI'); tests.push({name, ok: true}); }
+  async function scenario(name, fn, width, page) {
+    try { await fresh(width, page); await fn(); await new Promise(resolve => setTimeout(resolve, 30)); equal(w.__uiErrors.join(' | '), '', 'errori console / eccezioni UI'); tests.push({name, ok: true}); }
     catch (e) { tests.push({name, ok: false, error: String(e.message || e)}); }
   }
 
@@ -273,6 +273,104 @@
     const html = await (await fetch('/deploy/guide.html')).text(); const text = new DOMParser().parseFromString(html, 'text/html').body.textContent;
     assert(!text.includes('Acquisizione ed esportazione usano Canvas'), 'la guida dichiara acquisizione ed export Canvas, ma la UI usa il codec PNG');
   });
+
+  const functionGemmaModel = 'onnx-community/functiongemma-270m-it-ONNX';
+  const modelFile = id => `https://huggingface.co/${id}/resolve/main/onnx/model_q4.onnx`;
+  const loadCpu = async model => {
+    set('backend', 'wasm', 'change');
+    set('model', model);
+    click('load');
+    await wait(() => !$('unload').disabled, 'modello CPU pronto');
+  };
+  const functionMode = () => set('playground-mode', 'function-call', 'change');
+
+  await scenario('Playground CPU: modalità separate, schema, output e recupero', async () => {
+    equal($('playground-mode').value, 'conversation', 'modalità iniziale');
+    equal($('max').value, '128', 'default conversazione');
+    await loadCpu(functionGemmaModel);
+    click('send');
+    await wait(() => $('generation-status').textContent === 'Risposta completata.', 'risposta conversazionale');
+    const conversation = $('answer').textContent;
+    includes(conversation, 'Risposta conversazionale.', 'risposta precedente');
+
+    functionMode();
+    assert($('conversation-panel').hidden && !$('function-panel').hidden, 'pannelli modalità');
+    equal($('fc-max').value, '64', 'default Function Calling');
+    equal(JSON.parse($('fc-tools').value).length, 1, 'preset iniziale');
+    click('fc-preset-all');
+    equal(JSON.parse($('fc-tools').value).length, 6, 'preset completo');
+    set('fc-tools', '[');
+    click('fc-send');
+    includes($('fc-status').textContent, 'Errore (validazione)', 'errore JSON');
+    equal($('fc-prompt').textContent, '', 'prompt non inviato');
+    set('fc-tools', '[]');
+    set('fc-temp', '');
+    click('fc-send');
+    includes($('fc-status').textContent, 'fuori intervallo', 'temperatura assente');
+    set('fc-temp', 0);
+    click('fc-preset-one');
+    set('fc-question', 'Errore simulato');
+    click('fc-send');
+    await wait(() => $('fc-status').textContent.includes('Errore (inferenza)'), 'errore worker');
+    includes($('log').textContent, 'functiongemma-runtime.mjs:', 'stack nel registro');
+    assert(!$('fc-send').disabled, 'controlli dopo errore');
+
+    set('fc-question', 'Mostra il bit 0 del verde.');
+    click('fc-send');
+    await wait(() => $('fc-status').textContent.includes('Chiamata valida'), 'simulazione riuscita');
+    includes($('fc-prompt').textContent, '<start_of_turn>developer', 'prompt effettivo');
+    includes($('fc-raw').textContent, '<end_function_call><start_function_response>', 'output grezzo');
+    equal(JSON.parse($('fc-parsed').textContent).parametri.channel, 'G', 'parametro interpretato');
+    includes($('fc-metrics').textContent, '5 token in ingresso · 5 in uscita', 'metriche da ID');
+    includes($('fc-metrics').textContent, 'stop: token di arresto 50', 'motivo arresto');
+    click('fc-clear');
+    equal($('fc-raw').textContent, '', 'nuova prova');
+    set('playground-mode', 'conversation', 'change');
+    equal($('answer').textContent, conversation, 'cronologia separata');
+  }, 1200, 'ai-playground.html');
+
+  await scenario('Playground CPU: interruzione, rilascio, Model Manager e cache', async () => {
+    functionMode();
+    set('backend', 'wasm', 'change');
+    set('model', 'test/slow-cpu');
+    click('load');
+    await wait(() => $('progress').value === 50, 'avanzamento del caricamento');
+    click('cancel-load');
+    await wait(() => !$('load').disabled, 'caricamento interrotto');
+    includes($('status').textContent, 'Caricamento interrotto', 'messaggio annullamento');
+
+    await loadCpu('test/other-cpu');
+    assert($('fc-send').disabled, 'modello incompatibile');
+    includes($('fc-model-help').textContent, functionGemmaModel, 'requisito modello');
+    click('unload');
+    await loadCpu(functionGemmaModel);
+    $('model-manager').open = true;
+    await wait(() => $('cached-models').textContent.includes(functionGemmaModel), 'inventario cache');
+    const removal = () => [...$('cached-models').querySelectorAll('button')]
+      .find(button => button.dataset.id === functionGemmaModel);
+    assert(removal().disabled, 'protezione cache del modello attivo');
+    const cache = await w.caches.open('transformers-cache');
+    assert(await cache.match(modelFile(functionGemmaModel)), 'file modello in cache');
+
+    set('fc-question', 'Interruzione simulata');
+    click('fc-send');
+    await wait(() => $('fc-status').textContent === 'Primo token ricevuto…', 'generazione in corso');
+    click('fc-stop');
+    await wait(() => !$('load').disabled && !removal().disabled, 'rilascio del worker');
+    includes($('fc-status').textContent, 'Generazione interrotta', 'messaggio stop');
+    assert(await cache.match(modelFile(functionGemmaModel)), 'cache conservata dopo stop');
+    await loadCpu(functionGemmaModel);
+    set('fc-question', 'Mostra il bit 0 del verde.');
+    click('fc-send');
+    await wait(() => $('fc-status').textContent.includes('Chiamata valida'), 'prova dopo ricarica');
+    click('unload');
+    await wait(() => !$('load').disabled && !removal().disabled, 'rilascio esplicito');
+    w.confirm = () => true;
+    removal().click();
+    await wait(() => !removal(), 'rimozione dal Model Manager');
+    assert(!await cache.match(modelFile(functionGemmaModel)), 'solo file selezionato eliminato');
+    assert(await cache.match(modelFile('test/other-cpu')), 'altro modello in cache');
+  }, 1200, 'ai-playground.html');
 
   const requests = ['/deploy/style.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js'];
   await fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests, browser:navigator.userAgent, requests})});

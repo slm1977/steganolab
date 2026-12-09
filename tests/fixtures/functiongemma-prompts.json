@@ -1,0 +1,58 @@
+{
+  "source": "https://huggingface.co/onnx-community/functiongemma-270m-it-ONNX/blob/main/tokenizer_config.json",
+  "tokenizerConfigSha256": "fa86d7b7651b56fd20bc636483813419d10e92b4290e978d77d2ad47116177db",
+  "jinja": "Python Jinja2 3.1.2, trim_blocks=True, lstrip_blocks=True",
+  "cases": [
+    {
+      "name": "preset singolo",
+      "presetCount": 1,
+      "question": "Mostrami il piano del bit meno significativo del canale verde.",
+      "prompt": "<bos><start_of_turn>developer\nYou are a model that can do function calling with the following functions<start_function_declaration>declaration:showBitPlane{description:<escape>Visualizza un piano di bit di un canale RGB. LSB = 0, MSB = 7.<escape>,parameters:{properties:{bit:{description:<escape>Posizione del bit, da 0 a 7 inclusi.<escape>,type:<escape>INTEGER<escape>},channel:{description:<escape>Canale colore RGB.<escape>,enum:[<escape>R<escape>,<escape>G<escape>,<escape>B<escape>],type:<escape>STRING<escape>}},required:[<escape>channel<escape>,<escape>bit<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><end_of_turn>\n<start_of_turn>user\nMostrami il piano del bit meno significativo del canale verde.<end_of_turn>\n<start_of_turn>model\n"
+    },
+    {
+      "name": "sei preset",
+      "presetCount": 6,
+      "question": "Quanti byte posso ancora nascondere?",
+      "prompt": "<bos><start_of_turn>developer\nYou are a model that can do function calling with the following functions<start_function_declaration>declaration:showBitPlane{description:<escape>Visualizza un piano di bit di un canale RGB. LSB = 0, MSB = 7.<escape>,parameters:{properties:{bit:{description:<escape>Posizione del bit, da 0 a 7 inclusi.<escape>,type:<escape>INTEGER<escape>},channel:{description:<escape>Canale colore RGB.<escape>,enum:[<escape>R<escape>,<escape>G<escape>,<escape>B<escape>],type:<escape>STRING<escape>}},required:[<escape>channel<escape>,<escape>bit<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><start_function_declaration>declaration:getPixelChannel{description:<escape>Legge il valore di un canale del pixel alle coordinate date.<escape>,parameters:{properties:{channel:{description:<escape>Canale colore RGB.<escape>,enum:[<escape>R<escape>,<escape>G<escape>,<escape>B<escape>],type:<escape>STRING<escape>},x:{description:<escape>Coordinata orizzontale, intero non negativo.<escape>,type:<escape>INTEGER<escape>},y:{description:<escape>Coordinata verticale, intero non negativo.<escape>,type:<escape>INTEGER<escape>}},required:[<escape>x<escape>,<escape>y<escape>,<escape>channel<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><start_function_declaration>declaration:decimalToBinary{description:<escape>Converte in binario un intero decimale da 0 a 255.<escape>,parameters:{properties:{value:{description:<escape>Valore decimale, da 0 a 255 inclusi.<escape>,type:<escape>INTEGER<escape>}},required:[<escape>value<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><start_function_declaration>declaration:getRemainingCapacity{description:<escape>Indica quanti byte si possono ancora nascondere.<escape>,parameters:{type:<escape>OBJECT<escape>}}<end_function_declaration><start_function_declaration>declaration:explainChannelDifference{description:<escape>Chiede una spiegazione della variazione di un canale RGB.<escape>,parameters:{properties:{channel:{description:<escape>Canale colore RGB.<escape>,enum:[<escape>R<escape>,<escape>G<escape>,<escape>B<escape>],type:<escape>STRING<escape>}},required:[<escape>channel<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><start_function_declaration>declaration:startExercise{description:<escape>Avvia un esercizio su bit meno significativi, bit più significativi, RGB o UTF-8.<escape>,parameters:{properties:{topic:{description:<escape>Argomento dell’esercizio.<escape>,enum:[<escape>LSB<escape>,<escape>MSB<escape>,<escape>RGB<escape>,<escape>UTF8<escape>],type:<escape>STRING<escape>}},required:[<escape>topic<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><end_of_turn>\n<start_of_turn>user\nQuanti byte posso ancora nascondere?<end_of_turn>\n<start_of_turn>model\n"
+    },
+    {
+      "name": "strumenti vuoti",
+      "presetCount": 0,
+      "question": "  Hello  ",
+      "prompt": "<bos><start_of_turn>developer\nYou are a model that can do function calling with the following functions<end_of_turn>\n<start_of_turn>user\nHello<end_of_turn>\n<start_of_turn>model\n"
+    },
+    {
+      "name": "ordine delle proprietà e parametro opzionale",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "choose",
+            "description": "Scelta {con punteggiatura}, doppi apici: \"test\".",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "z": {
+                  "type": "number",
+                  "description": "Valore numerico.",
+                  "minimum": -2,
+                  "maximum": 5
+                },
+                "a": {
+                  "type": "boolean",
+                  "description": "Stato."
+                }
+              },
+              "required": [
+                "a"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "question": "È attivo?",
+      "prompt": "<bos><start_of_turn>developer\nYou are a model that can do function calling with the following functions<start_function_declaration>declaration:choose{description:<escape>Scelta {con punteggiatura}, doppi apici: \"test\".<escape>,parameters:{properties:{a:{description:<escape>Stato.<escape>,type:<escape>BOOLEAN<escape>},z:{description:<escape>Valore numerico.<escape>,type:<escape>NUMBER<escape>}},required:[<escape>a<escape>],type:<escape>OBJECT<escape>}}<end_function_declaration><end_of_turn>\n<start_of_turn>user\nÈ attivo?<end_of_turn>\n<start_of_turn>model\n"
+    }
+  ]
+}
