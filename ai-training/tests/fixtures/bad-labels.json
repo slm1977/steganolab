@@ -1,0 +1,14 @@
+[
+  {"case": "boolean as integer", "expected": {"kind": "call", "name": "showBitPlane", "arguments": {"channel": "G", "bit": true}}, "error": "intero esatto"},
+  {"case": "float as integer", "expected": {"kind": "call", "name": "decimalToBinary", "arguments": {"value": 4.0}}, "error": "intero esatto"},
+  {"case": "range bit", "expected": {"kind": "call", "name": "showBitPlane", "arguments": {"channel": "G", "bit": 8}}, "error": "fuori intervallo"},
+  {"case": "range decimal", "expected": {"kind": "call", "name": "decimalToBinary", "arguments": {"value": 256}}, "error": "fuori intervallo"},
+  {"case": "range coordinate", "expected": {"kind": "call", "name": "getPixelChannel", "arguments": {"channel": "R", "x": -1, "y": 2}}, "error": "fuori intervallo"},
+  {"case": "unsafe coordinate", "expected": {"kind": "call", "name": "getPixelChannel", "arguments": {"channel": "R", "x": 9007199254740992, "y": 2}}, "error": "intero esatto"},
+  {"case": "extra capacity argument", "expected": {"kind": "call", "name": "getRemainingCapacity", "arguments": {"bytes": 40}}, "error": "extra"},
+  {"case": "missing coordinate", "expected": {"kind": "call", "name": "getPixelChannel", "arguments": {"channel": "B", "y": 1}}, "error": "obbligatori"},
+  {"case": "unknown channel", "expected": {"kind": "call", "name": "explainChannelDifference", "arguments": {"channel": "blue"}}, "error": "ammesso"},
+  {"case": "unknown topic", "expected": {"kind": "call", "name": "startExercise", "arguments": {"topic": "UTF-8"}}, "error": "ammesso"},
+  {"case": "arbitrary function", "expected": {"kind": "call", "name": "changePixel", "arguments": {}}, "error": "sconosciuta"},
+  {"case": "multiple calls", "expected": {"kind": "call", "name": ["decimalToBinary", "getRemainingCapacity"], "arguments": {}}, "error": "sconosciuta"}
+]

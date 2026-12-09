@@ -1,0 +1,154 @@
+{
+  "schema_version": "1",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "showBitPlane",
+        "description": "Visualizza un piano di bit di un canale RGB. LSB = 0, MSB = 7.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Canale colore RGB.",
+              "enum": [
+                "R",
+                "G",
+                "B"
+              ]
+            },
+            "bit": {
+              "type": "integer",
+              "description": "Posizione del bit, da 0 a 7 inclusi.",
+              "minimum": 0,
+              "maximum": 7
+            }
+          },
+          "required": [
+            "channel",
+            "bit"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "getPixelChannel",
+        "description": "Legge il valore di un canale del pixel alle coordinate date.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "description": "Coordinata orizzontale, intero non negativo.",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "description": "Coordinata verticale, intero non negativo.",
+              "minimum": 0
+            },
+            "channel": {
+              "type": "string",
+              "description": "Canale colore RGB.",
+              "enum": [
+                "R",
+                "G",
+                "B"
+              ]
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "channel"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "decimalToBinary",
+        "description": "Converte in binario un intero decimale da 0 a 255.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "integer",
+              "description": "Valore decimale, da 0 a 255 inclusi.",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "required": [
+            "value"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "getRemainingCapacity",
+        "description": "Indica quanti byte si possono ancora nascondere.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "explainChannelDifference",
+        "description": "Chiede una spiegazione della variazione di un canale RGB.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "description": "Canale colore RGB.",
+              "enum": [
+                "R",
+                "G",
+                "B"
+              ]
+            }
+          },
+          "required": [
+            "channel"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "startExercise",
+        "description": "Avvia un esercizio su bit meno significativi, bit più significativi, RGB o UTF-8.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "description": "Argomento dell’esercizio.",
+              "enum": [
+                "LSB",
+                "MSB",
+                "RGB",
+                "UTF8"
+              ]
+            }
+          },
+          "required": [
+            "topic"
+          ]
+        }
+      }
+    }
+  ]
+}

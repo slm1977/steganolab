@@ -1,0 +1,563 @@
+# @famiglia|lingua|funzione o -|categoria|profilo o risposta senza chiamata
++it|Raga, mi sono perso un attimo.
++it|Sto rivedendo la prova di laboratorio.
++it|Domanda al volo per la scheda.
++it|Aspetta, riparto da qui.
++it|Mi serve per la relazione di domani.
++it|Chiedo prima di andare avanti.
++en|Quick question for my lab notes.
++en|I'm checking my work for class.
++en|Hang on a second.
++en|One more thing before I move on.
+@tr-plane-sign|it|showBitPlane|contrast|panel
+Per il {color} voglio il piano del bit {sign} significativo.
+Fai comparire lo strato {sign} significativo del {color}.
+Il bit {sign} significativo del {color} lo posso vedere su tutto il piano?
+Mi serviva la vista del bit {sign} significativo, sul {color}.
+@tr-plane-instead|it|showBitPlane|contrast|
+Per confrontare i piani, passa al bit {sign} significativo del {color}: l'altro lo guardo dopo.
+Cambio idea: sul {color} apri il bit {sign} significativo.
+Avevo detto {opposite} significativo ma intendevo {sign} significativo del {color}, apri quel piano.
+Per adesso lascia stare il {other} e fammi vedere il piano del {color}, posizione {bit}.
+Ok il {other} lo salto: sulla vista dei bit vai al {bit} del {color}.
+@tr-plane-acronym|it|showBitPlane|direct|
+Carica la mappa {acronym} del canale {channel}.
+Puoi aprire proprio il piano {acronym} del {color}?
+Isola il {color} alla posizione che chiamiamo {acronym}.
+Nel riquadro dei piani vorrei vedere {channel} alla posizione {acronym}.
+A schermo mi serve il piano {acronym}, canale {color}.
+Per favore seleziona il piano {acronym} sulla componente {color}.
+Mi fai passare direttamente al piano {acronym} in {channel}?
+Mostrami come appare il piano {acronym} quando prendo soltanto il {color}.
+@tr-plane-weight|it|showBitPlane|classroom|
+Se il peso è {weight}, quale piano si vede nel {color}? Aprilo.
+Per il disegno della relazione mi tiri fuori il piano con peso {weight} sul {color}?
+Il prof ha scritto peso {weight}; vai a quel piano nella componente {color}.
+Tra i piani del {color} seleziona quello che vale {weight} nel byte.
+Fai la vista del {color} prendendo il bit che contribuisce per {weight}.
+Nel ragionamento c'è scritto 2 elevato a {bit}: apri il piano che pesa {weight} in {channel}.
+Sto seguendo la colonna di peso {weight}; fammi vedere il corrispondente piano del {color}.
+Vai al piano del bit il cui contributo al numero è {weight}, soltanto nel {color}.
+Nel canale {color} cerca il bit di peso decimale {weight} e visualizzalo come piano.
+@tr-plane-index|it|showBitPlane|direct|
+Fammi lo strato della posizione {bit} in {channel}.
+Selezionami la casella del piano {bit} nella riga {channel}.
+Filtra la vista sul solo bit in posizione {bit} del {color}.
+Passa alla vista del piano numero {bit} per il {color}.
+Apriresti il piano {bit} della componente {color}?
+Mi interessa l'immagine del bit numero {bit} del {color}: visualizzala.
+Vorrei vedere tutti i pixel limitati al piano {bit} del canale {channel}.
+Togli dalla vista gli altri piani e lascia la posizione {bit} del {color}.
+Per la visualizzazione del singolo piano scelgo {channel} in posizione {bit}.
+Dal byte del {color} prendi il bit numero {bit} e mostrami il piano.
+Riesci a farmi vedere solo il piano associato a {channel}, bit {bit}?
+Spunta idealmente il bit {bit} nella riga {channel} e apri il piano.
+Della scomposizione del {color} visualizza il livello indicizzato con {bit}.
+Metti a schermo lo strato {bit} come piano, componente {color}.
+Vorrei la mappa del bit con indice {bit} nella banda del {color}.
+Che aspetto ha il piano alla posizione {bit} della componente {color}? Mostralo.
+@tr-plane-chat|it|showBitPlane|colloquial|
+Mi fai vedere quello del {color}, bit {bit}, tipo mappa?
+Vai su {color} e apri lo strato del bit {bit}, grazie.
+Scrivo solo quello che mi serve: vista piano {channel}/{bit}.
+Boh, proviamo a guardare il piano {bit} nel {color}.
+Aspè, volevo vedere {channel} al bit {bit} su tutta l'immagine.
+Ci sta se apriamo il piano n. {bit} nel {color}?
+Quel coso coi pixel del bit {bit}, me lo fai vedere nel {color}?
+Invece dell'immagine intera voglio il bit {bit} del {color} come piano.
+Per capire meglio spacchetta il {color} e visualizza il piano {bit}.
+Prima di andare avanti fammi dare un'occhiata a tutto il piano {bit} in {channel}.
+A me tocca il {color}, alla posizione {bit}: tirami fuori il piano.
+@tr-plane-typo|it|showBitPlane|typo|
+Visualiza il piano {bit} del {color} per favore.
+Fammi vedre la mappa del bit {bit} in {channel}.
+Puoi aprire il pIano del {color}, posizone {bit}?
+Vorrei il pano di bit in {channel} con indice {bit}.
+Mostarmelo nella vista dei piani: {color}, bit {bit}.
+@tr-pixel-reversed|it|getPixelChannel|reversed|swap
+Segno prima y={y} e poi x={x}; che valore ha il {color} in quel pixel?
+Nella tabella ho y a {y}, x a {x}: leggi quel pixel sul canale {channel}.
+Il punto lo scrivo verticale {y} e orizzontale {x}; dammi la componente {color}.
+Per quel pixel metti {y} in Y e {x} in X, mi interessa il {color}.
+Sto copiando le coordinate al contrario: y {y}, x {x}. Dammi il byte {channel}.
+Come valore del {color} del pixel con y pari a {y} e x pari a {x} cosa leggi?
+@tr-pixel-grid|it|getPixelChannel|classroom|
+Nella griglia prendi colonna {x} e riga {y}: riporta il valore {channel} del pixel.
+A orizzontale {x} e verticale {y} devo annotare il numero del {color}.
+Per il grafico mi serve il livello {channel} del punto di ascissa {x} e ordinata {y}.
+Controlla nella riga {y} la colonna {x}, poi dimmi il livello del {color} di quel pixel.
+La coordinata sull'asse x è {x}, quella sull'asse y è {y}; quale byte {channel} devo segnare?
+Per confrontare due misure leggi il {color} alla cella pixel di colonna {x} e riga {y}.
+Sto preparando la tabella delle componenti: nel pixel x={x}, y={y}, mi manca il {color}.
+Sul foglio quadrettato ho segnato x {x} e y {y}; che intensità ha il {color} del pixel?
+Quello sulla colonna {x} e sulla riga {y} lo devo descrivere: dimmi il valore {channel}.
+@tr-pixel-tuple|it|getPixelChannel|direct|
+Leggi soltanto il canale {channel} al pixel ({x}, {y}).
+Qual è la componente {color} del punto ({x}, {y}) nell'immagine?
+Puoi indicarmi il byte {channel} del pixel in ({x}, {y})?
+Mi restituisci l'intensità del {color} del pixel in posizione ({x}, {y})?
+Per ({x}, {y}) mi dai il livello della sola componente {color}?
+Controlla quanto è intenso il {color} del pixel ({x}, {y}).
+Del punto ({x}, {y}) leggi il numero del {color}.
+Dimmi il valore sulla banda {channel} per il pixel individuato da ({x}, {y}).
+Estrai il dato {channel} da una cella sola, quella in ({x}, {y}).
+Per il pixel alle coordinate ({x}, {y}) quale valore c'è nel {color}?
+Nel pixel ({x}, {y}) quale numero rappresenta il {color}?
+Misura la componente {color} all'incrocio x={x}, y={y}.
+Puoi riportare l'intensità {channel} quando x è {x} e y vale {y}?
+Alla posizione x {x} e y {y} cerca il dato del canale {color} e leggilo.
+Mi occorre il canale {channel} del pixel che ha come X {x} e come Y {y}.
+Per quella casella (x={x}, y={y}) indica un solo valore, quello del {color}.
+Numerami la misura {channel} per la casella immagine (x={x}, y={y}).
+Su una singola cella rileva l'intensità {color}; il punto ha coordinate ({x}, {y}).
+In corrispondenza di ({x}, {y}) dimmi il livello del canale {channel} espresso come numero.
+Cerco il valore del {color} nel pixel a x pari a {x} e y pari a {y}.
+@tr-pixel-chat|it|getPixelChannel|colloquial|
+Dimmi un po' che numero ha il {color} nel puntino ({x}, {y}).
+Tipo, se prendo ({x}, {y}), quanto dà il {color} del pixel?
+Mi basta il {color}: il pixel è a x {x}, y {y}.
+Senti, a ({x}, {y}) che numero viene fuori per {channel}?
+Riprendo il pixel a ({x}, {y}): leggi quanto fa nel {color}.
+Ho segnato ({x}, {y}), guardami il {color} lì.
+Per il puntino {x},{y} riesci a dirmi com'è messo il {color}, come valore?
+Oh, a ({x}, {y}) mi leggi la voce {channel}?
+Che numero ci metto alla voce {color} per il pixel ({x}, {y})?
+Check veloce: x {x}, y {y}, quanto c'è nella componente {color}?
+@tr-pixel-color|it|getPixelChannel|contrast|
+Al pixel ({x}, {y}) mi serve il valore {color}, il {other} ce l'ho già.
+Ti ho detto {other} per sbaglio: del pixel ({x}, {y}) calcola il valore {color}.
+Con x={x} e y={y} prendi {channel}; l'altro dato non mi interessa.
+Lascia la misura nella stessa posizione ({x}, {y}), questa volta leggi il {color}.
+Prendi il {color} al pixel ({x}, {y}), evita il {other}.
+@tr-pixel-typo|it|getPixelChannel|typo|
+Quanto viene il {color} al pixe ({x}, {y})?
+Legi la componente {channel} nel pixel a x={x} y={y}.
+Mi dai il valroe del {color} in ({x}, {y})?
+A cordinnate x {x} e y {y}, quanto vale {channel}?
+Controllail numero del {color} nella cella ({x}, {y}).
+@tr-bin-basic|it|decimalToBinary|direct|
+Scrivi il numero decimale {value} usando il sistema binario.
+Mi trasformi il valore {value} dalla base dieci alla base due?
+Puoi dirmi la rappresentazione in bit di {value} in base 2?
+Fai il passaggio a binario per il numero {value}.
+Traduci {value} nel sistema a due cifre, partendo dal decimale.
+Mi proporresti l'equivalente in base due del decimale {value}?
+Calcola la scrittura binaria del valore intero {value}.
+Parti da {value} in base dieci e riportami l'uscita in base due.
+Vorrei vedere il formato binario del numero {value}.
+Dammi la sequenza di bit che rappresenta {value}.
+Se lo metto in binario, come diventa il decimale {value}?
+Metti in base 2 questa quantità espressa in decimale: {value}.
+Prendi l'intero {value} e mostrami come si rappresenta con zero e uno.
+Produci le cifre binarie corrispondenti a {value} decimale.
+Rappresenta col binario il numero che ti do qui: {value}.
+Fai la conversione dalla normale scrittura di {value} a quella binaria.
+Come posso scrivere {value} servendomi solo di 0 e 1?
+Vorrei la codifica binaria del decimale {value}.
+@tr-bin-notes|it|decimalToBinary|classroom|
+Per riempire la colonna base 2 devo riscrivere il valore {value}.
+Nel quaderno ho {value} come intero; mi ricavi i suoi bit?
+L'esercizio dà {value} in base dieci. Mi prepari la forma in base due?
+Devo confrontare due risultati: ricavami il binario di {value}, per favore.
+Nel riquadro conversioni mi manca la forma a 0 e 1 di {value}.
+Per la relazione segno prima il decimale {value}; qual è il valore scritto in binario?
+A lezione abbiamo parlato di base due; proviamo con il numero {value}, convertimelo.
+La traccia chiede base due e il numero è {value}: fammi vedere il risultato.
+Mi puoi mettere {value} in binario per controllare i conti del compito?
+Partendo dal numero {value}, aiutami con l'equivalente in base 2 da trascrivere.
+Nel mio elenco di byte il prossimo decimale da convertire in binario è {value}.
+Per finire il prospetto ci vuole il valore {value} riscritto in cifre binarie.
+Devo vedere quali 0 e 1 escono prendendo {value} come decimale.
+Mi fai un controllo preciso? Quello da scrivere in base 2 è {value}.
+@tr-bin-short|it|decimalToBinary|colloquial|
+{value} decimale, me lo fai a bit?
+Spiegazioni dopo, mi scrivi {value} in binario?
+Mi incasino con gli zeri: che sequenza esce per {value} in binario?
+Ok {value}, fallo diventare binario.
+Se ti do {value}, me lo tiri fuori tutto a zero e uno?
+Il binario di {value} pls.
+Con {value} da dove parto? Dammi il numero già in base due.
+Volevo solo sapere {value} in 0 e 1.
+Fa' un salto in base 2 con {value}.
+Mi fai il passaggio al binario? Il numero è {value}.
+Binario per {value}, rapido.
+Come lo scrivo senza le solite dieci cifre, in binario: {value}?
+@tr-bin-fix|it|decimalToBinary|contrast|
+Ho detto esadecimale per errore: converti {value} in binario.
+Prendi {value} come decimale, lo voglio in base due.
+Avevo letto un altro valore; quello giusto da convertire in binario è {value}.
+Mi serve il numero in binario, non la definizione di binario: usa {value}.
+La partenza è base dieci e l'arrivo base due, il valore è {value}.
+@tr-bin-typo|it|decimalToBinary|typo|
+Convetrimi {value} in binario.
+Qual è il binairo di {value}?
+Mi scrvi {value} in base due?
+Trasfrma {value} da decimale a binario.
+In binrio come si scrive {value}?
+@tr-cap-simple|it|getRemainingCapacity|direct|
+Calcola lo spazio ancora utilizzabile per il messaggio in byte.
+Mi dici il massimo di byte aggiungibili da qui in poi?
+Quanta capacità è ancora libera per continuare a nascondere testo?
+Controlla il residuo in byte che posso impiegare.
+Quanto spazio disponibile ho da qui in avanti per i dati nascosti?
+Restituiscimi la quantità di dati che posso ancora inserire, in byte.
+Vorrei controllare i byte liberi prima di fare un'aggiunta.
+Qual è il limite rimanente per i dati da nascondere?
+Mi serve la quantità rimanente nella copertura per il messaggio.
+Verifica la capienza del messaggio che è ancora libera.
+Quanti byte supplementari riesco a mettere?
+Riesci a misurare lo spazio che manca a riempire il messaggio?
+Qual è la capienza libera del contenitore steganografico?
+Quanto mi rimane prima del limite di capienza?
+Puoi indicarmi la capienza residua del messaggio che sto lavorando?
+Dammi un numero per il margine di inserimento rimasto.
+Quanto può ancora stare nel campo del messaggio da nascondere?
+Ricava i byte residui della configurazione di inserimento.
+@tr-cap-chat|it|getRemainingCapacity|colloquial|
+Ma c'è ancora posto per la roba da nascondere? Quanto?
+Ci sta altro testo qui dentro o ho già usato tutto? Dimmi lo spazio.
+Prima che si riempia tutto, quanto posso ancora metterci?
+Quanto spazio mi avanza per aggiungere un pezzo?
+Sto per andare lungo, fammi vedere quanto ne posso mettere ancora.
+Ci infilo qualcos'altro? Voglio sapere quanti byte liberi ho.
+Mi sa che il messaggio ha quasi finito lo spazio. Quanto ne resta?
+Posso continuare il messaggio? Controllami il margine.
+Per stare tranquillo, quanti byte mi avanzano?
+Se volessi scriverci ancora, che limite ho adesso?
+Dimmi un attimo quanto posso allungare il messaggio in byte.
+Quanto margine ho per aggiungere testo senza sforare?
+Vorrei mettere un'altra riga, quanto è rimasto a disposizione?
+Siamo quasi al pieno? Dimmi la capienza che resta.
+A occhio non lo capisco: quanto spazio libero c'è per questo testo?
+Fino a quanto posso spingermi ancora con i dati nascosti?
+Ci sono ancora byte da sfruttare nel messaggio?
+Dove finisce il mio spazio utile? Quanto è libero ora?
+Per il prossimo pezzetto mi leggi i byte disponibili?
+Quant'è che posso ancora mettere senza riempire tutto?
+@tr-cap-notes|it|getRemainingCapacity|classroom|
+Nell'ultima casella della scheda va lo spazio rimanente per il messaggio: me lo leggi?
+Per confrontare le prove devo annotare quanti byte si possono ancora aggiungere.
+Nella relazione mi manca il margine di byte ancora inseribili in questa prova.
+Mi occorre la misura della capacità che posso ancora occupare con il testo.
+Il prof chiede il residuo del messaggio in byte, dove arrivo con quello che avanza?
+Prima della consegna rileva quanti byte rimangono a disposizione.
+Registra la capienza ancora utilizzabile per nascondere altre informazioni.
+Controlla la capacità residua così la posso confrontare con il testo che vorrei aggiungere.
+Per completare le misure mi manca il numero di byte che posso ancora utilizzare.
+Per comparare le prove mi serve il residuo in byte di questa copertura.
+Nella tabella ho già il dato usato, mi interessa il valore ancora libero.
+Dopo aver scritto il messaggio, devo trascrivere la parte di capacità rimasta.
+Segna la capienza ancora disponibile nel punto della prova in cui sono adesso.
+Per il test sulla capienza verifica fino a quanti altri byte riesco ad aggiungere.
+Il mio appunto dice di stimare lo spazio libero: recuperami i byte residui.
+Ultima voce dell'attività, spazio ancora utilizzabile per il testo. Qual è il valore?
+@tr-cap-typo|it|getRemainingCapacity|typo|
+Quantii byte mi sono rimasti per il messaggio?
+Mi controlli la capcità che avanza?
+Byte ancora aggingibili al testo, puoi vedere?
+Quale spazzio c'è ancora per il messaggio nascosto?
+Quanto rimame disponibile per il testo?
+@tr-diff-why|it|explainChannelDifference|direct|
+Per quale motivo è variata la componente {color}?
+Vorrei capire l'origine della modifica sul canale {channel}.
+Come si interpreta il cambiamento che noto nel {color}?
+Mi chiarisci perché il livello {channel} risulta diverso?
+Da cosa può dipendere la variazione della componente {color}?
+Aiutami a spiegare la differenza rilevata nel {color}.
+Che spiegazione c'è per il valore modificato sul canale {channel}?
+Cosa può aver fatto cambiare il {color} nel confronto?
+Mi dici a cosa si deve il cambiamento della banda {color}?
+Puoi motivare lo scostamento del canale {channel} fra le due immagini?
+Vorrei una spiegazione del nuovo valore nel {color}.
+Che significato ha la variazione osservata sulla componente {color}?
+Da dove viene la differenza che vedo nella banda {channel}?
+Come mai ora la voce {color} ha un'intensità diversa?
+Spiegami il motivo per cui quel valore è variato nel {color}.
+Come nasce lo scarto che si vede guardando il canale {channel}?
+Che interpretazione posso dare alla differenza nella componente {color}?
+Da cosa si capisce perché è cambiato il livello {channel}?
+@tr-diff-observe|it|explainChannelDifference|classroom|
+Nell'analisi mi tocca giustificare la variazione di {channel}: mi aiuti?
+Per la relazione devo dire come interpretare la modifica del {color}.
+La traccia chiede di commentare quel che abbiamo osservato sul canale {channel}.
+Ho annotato la variazione della componente {color}; mi aiuti a motivarla?
+Come racconto nell'osservazione della prova il cambiamento sul {color}?
+Nel confronto tra prima e dopo ho rilevato uno scarto su {channel}. Perché?
+Devo descrivere una causa plausibile per la variazione sul canale {color}.
+Nel testo della relazione voglio spiegare la differenza della banda {channel}.
+Quale spiegazione dare alla modifica del {color} durante l'analisi?
+Il foglio chiede il perché dello scarto su {channel}, hai una spiegazione?
+Mi manca il commento al cambio d'intensità sulla riga {channel}.
+C'è una variazione del {color}: spiegamela così so che cosa osservare.
+Vorrei capire l'effetto sul canale {channel} quando il suo valore cambia nella prova.
+Per ricostruire il passaggio, motivami il cambio che ho notato nella componente {color}.
+@tr-diff-chat|it|explainChannelDifference|colloquial|
+Ma come mai il {color} è cambiato?
+Il {color} mi esce diverso e non capisco il motivo.
+Com'è che il valore del {color} non torna uguale?
+La riga {channel} è diversa, cosa può essere successo?
+Mi perdo sul {color}: perché quello è cambiato?
+Aspè, quel salto del {color} come me lo spieghi?
+Me la chiarisci quella differenza in {channel}?
+C'è qualcosa di strano nel {color}: perché vedo un altro valore?
+Per il {color} vedo uno scatto. Che senso ha?
+Non mi torna lo scarto sul {color}, me lo spieghi?
+Sul {color} sembra cambiato qualcosa, come lo leggo?
+Sto notando altro su {channel}, tipo il valore è diverso. Perché?
+@tr-diff-focus|it|explainChannelDifference|contrast|
+Sto chiedendo del {color}: come mai è variato? Il {other} lo controllo dopo.
+L'osservazione da spiegare riguarda il {color}, non il {other}.
+Scusa avevo scritto {other}; la differenza che voglio capire è sul {color}.
+Per la spiegazione considera il cambiamento della componente {color} e lascia da parte il {other}.
+Interpreta soltanto la variazione nel {color}, per me il {other} è già a posto.
+@tr-diff-typo|it|explainChannelDifference|typo|
+Perche si è modifcato il valore nel {color}?
+Mi spieghi la diferennza del {color} nel confronto?
+Ma come mai camiba {channel} tra prima e dopo?
+Spiegame perché il {color} risulta diverso.
+Non capisco il cambiamentoo sul {color}: come mai?
+@tr-ex-choose|it|startExercise|direct|
+Avvia una pratica su {topic}.
+Apri l'attività di allenamento dedicata a {topic}.
+Vorrei svolgere una prova guidata su {topic}.
+Inizia la simulazione di esercitazione per {topic}.
+Fammi partire con la scheda operativa su {alias}.
+Puoi avviare il modulo per esercitarsi su {topic}?
+Per favore avviami l'attività per fare pratica con {alias}.
+Imposta una mini esercitazione sul tema {topic}.
+Voglio cominciare un allenamento a tema {alias}.
+Avviamo la sfida didattica dedicata a {topic}.
+Vorrei fare un esercizio nuovo su {alias}.
+Facciamo partire la parte pratica riguardante {topic}.
+Tocca a un'attività su {topic}, falla cominciare.
+Inizia un esercizio interattivo che riguardi {alias}.
+Apri una prova di allenamento sul tema {topic}.
+Mi fai iniziare una pratica mirata a {alias}?
+@tr-ex-class|it|startExercise|classroom|
+Il prof mi fa ripassare {topic}: apri un esercizio per provarci.
+Per il recupero cominciamo con un esercizio guidato su {alias}.
+Nella lista di cose da fare mi resta l'esercitazione {topic}; avviala.
+Sto ripassando {alias} per la verifica: fammi iniziare la pratica.
+Vorrei allenare la parte su {topic} prima della verifica.
+L'attività di laboratorio che scelgo è quella a tema {alias}, iniziamo.
+Fammi esercitare sul tema {topic} per capire se ho studiato bene.
+Dalla scheda di ripasso voglio cominciare la prova su {alias}.
+Prima della prossima lezione mi serve un'esercitazione su {topic}, avviala.
+Per i compiti vorrei fare una pratica su {alias}, parte subito?
+Il mio gruppo deve provare {topic}: lancia l'esercizio.
+Prima di scrivere la relazione facciamo un'attività pratica su {alias}.
+@tr-ex-chat|it|startExercise|colloquial|
+Dai, facciamo pratica con {topic}.
+Se premo per iniziare voglio l'esercizio su {alias}.
+Ok mi butto su {topic}: fammi cominciare l'attività.
+Non mi sento sicuro su {alias}, fammi fare una prova.
+Proviamo a fare un esercizio, tema {topic}.
+Mi alleni un po' su {alias}? Apri l'attività.
+Dai su, ora un esercizio a tema {topic}.
+Sceglierei {alias} per la prossima esercitazione, si parte.
+Mi serve una prova pratica al volo su {topic}.
+Metti su un'attività per esercitarsi con {alias}.
+Esercizio pratico su {topic}, partiamo?
+Mi sa che devo fare pratica con {topic}: avviala.
+Oggi tocca a un giro pratico con {topic}; aprilo per me.
+Avrei bisogno di un tentativo di allenamento su {alias}; facciamolo partire.
+Fatemi cominciare la prova di laboratorio che riguarda {topic}.
+Quando sei pronto avvia la parte di esercitazione per {alias}.
+@tr-ex-focus|it|startExercise|contrast|
+Cambio l'argomento della prova: avvia quella su {topic}.
+Le definizioni le leggo dopo, per ora inizia l'attività dedicata a {alias}.
+Fai partire la pratica di {topic}; volevo esercitarmi.
+Scelgo {alias} come tema della prova di adesso, lancia l'esercizio.
+Sostituisci la scelta di prima con un esercizio su {topic} e avvialo.
+@tr-ex-typo|it|startExercise|typo|
+Avvia un esrcizio su {topic}.
+Iniziamo a esrcitarci con {alias}.
+Apri la sceda per fare pratica con {topic}.
+Fammi prtire l'esercizio su {topic}.
+Fai partirre l'attvità su {alias}.
+@tr-no-bit|it|-|incomplete|Quale posizione o peso del bit vuoi visualizzare?
+Isola il canale blu e apri un piano.
+Mi tiri fuori lo strato di un bit del rosso?
+Voglio la mappa di un bit della componente verde, devo ancora sceglierlo.
+Passiamo ai piani del verde, fammene vedere uno.
+Apri la vista di un piano nella riga R, per favore.
+Fammi vedere i pixel di un singolo piano in B.
+Voglio il piano di bit del canale G.
+@tr-no-color|it|-|incomplete|Su quale canale RGB vuoi vedere il piano?
+Apri il piano in posizione 4.
+Voglio vedere su tutta l'immagine il bit di peso 8.
+Per la scheda serve la vista dello strato col bit indice 1.
+Visualizza la mappa del piano meno significativo.
+Ho scelto il bit più pesante: mostrami lo strato.
+Seleziona il piano con posizione 5 nei bit.
+A schermo mi serve il piano del bit 2.
+@tr-no-pixel|it|-|incomplete|Indicami entrambe le coordinate x e y e il canale RGB del pixel.
+Puoi leggere il valore del verde in x=4?
+Mi dai il byte blu della cella in riga 17?
+Mi leggi il valore R del pixel che intendevo?
+Il numero del rosso quando y è zero qual è?
+Voglio il valore al punto di ascissa 3, sul canale B.
+Quanto vale un canale del pixel qui?
+Controlla il dato del pixel a (4, 8).
+@tr-no-value|it|-|incomplete|Quale intero da 0 a 255 vuoi convertire?
+Passa in binario il numero che avevo in mente.
+Mi trovi l'equivalente in base due di quel valore?
+Voglio la rappresentazione binaria, me la calcoli?
+Inserisci una conversione in base 2 per il dato.
+Trasforma quel numero a zero e uno per la scheda.
+@tr-no-exercise|it|-|incomplete|Quale tema scegli per l’esercizio tra LSB, MSB, RGB e UTF-8?
+Fai partire una delle prove pratiche.
+Mi alleni un po'? Avvia un esercizio.
+Scusa puoi lanciare la scheda di esercitazione?
+Vorrei mettermi subito alla prova con un'attività.
+Per la verifica ci facciamo una pratica?
+@tr-no-amb-color|it|-|ambiguous|Quale singolo canale RGB devo usare?
+Per il piano numero 3 prendi rosso o blu, non ho ancora deciso.
+Apri il piano LSB del verde o del rosso, aspetta che controllo quale.
+Per il bit 6 avevo segnato blu e poi verde, quale dei due era?
+Mostra il bit uno di quello tra R e G che avevo scelto.
+Per spiegarmi la variazione mi sa che era blu oppure verde.
+Il rosso o il verde del pixel (2, 8), non ricordo: controlli?
+@tr-no-amb-format|it|-|ambiguous|Puoi precisare quale funzione vuoi usare e con quali valori?
+Fai quella cosa del numero col bit che avevo detto.
+Il blu è strano, puoi sistemare quello che non torna?
+Vai alla parte coi valori e guarda la voce di prima.
+Ho scritto 15, non ricordo se era per convertire o una coordinata.
+Per l'esercizio mi pare MSB o RGB, per ora sono indeciso.
+Dovrei aprire la vista oppure leggere il pixel, non so ancora.
+@tr-no-range-bit|it|-|out_of_range|Scegli una posizione intera del bit tra 0 e 7 oppure un peso valido.
+Nel rosso tira fuori il piano alla posizione 10.
+Per il verde apro il piano -1? Me lo visualizzi?
+Voglio vedere lo strato 8 del blu.
+Fai comparire il piano numero 14 del verde.
+Puoi isolare il bit di peso 3 nel canale rosso?
+Nel blu prova a mostrare il piano all'indice 2,5.
+Prendi il bit numero 20 del canale B e fammi la mappa.
+@tr-no-range-value|it|-|out_of_range|La conversione accetta un intero decimale compreso tra 0 e 255.
+Come si scrive 256 se lo trasformi nell'esercitatore binario?
+Metti meno otto in base due con la conversione del laboratorio.
+Dammi la sequenza binaria di 511 usando il convertitore.
+Prova a ricavare il binario di 7,5.
+Scrivi in binario il valore 300 per il mio esempio.
+Ti passo -1 decimale e voglio il suo binario nel tool.
+@tr-no-range-pixel|it|-|out_of_range|Per leggere un pixel, usa coordinate intere non negative.
+Dammi il valore rosso quando x=-2 e y=4.
+Nel punto (0, -3) guardiamo quanto vale il verde.
+Che blu ho a x=2,5 e y=9?
+Se x è 1 e y è -1, puoi leggermi il rosso di lì?
+Canale B del pixel con riga 2 e colonna meno uno, leggi?
+@tr-no-theory|it|-|theory|È una domanda teorica. Posso aiutarti a scegliere un esercizio sull’argomento.
+Perché i bit a sinistra pesano di più?
+Cosa significa dire «meno significativo»?
+È vero che RGB funziona sommando la luce?
+Come fa UTF-8 a codificare lettere di lunghezza diversa?
+Quali sono i vantaggi del sistema binario?
+Che differenza c'è tra steganografia e crittografia?
+Cosa sono i piani di bit in generale?
+Perché il canale alfa viene chiamato A?
+Che differenza c'è tra un byte e un carattere?
+A cosa serve conoscere il peso di un bit?
+Perché si parte a numerare da zero?
+Che rapporto c'è tra il binario e le potenze del due?
+@tr-no-theory-cap|it|-|theory|Chiedi la capacità residua se vuoi una verifica sul messaggio corrente.
+In generale da cosa dipende la capacità di una PNG?
+Esiste una formula per ricavare la capienza teorica di una copertura?
+Perché il limite di byte cambia con il numero di canali usati?
+Conta anche il formato dell'immagine per calcolare la capienza massima?
+@tr-no-unsupported|it|-|unsupported|Questa azione non è tra quelle supportate nella simulazione.
+Spedisci la foto in chat alla mia classe.
+Apri l'editor e ridimensiona la PNG a metà.
+Salva la relazione che ho ancora da scrivere.
+Leggi il canale alfa nel punto (9, 2).
+Avvia un esercizio su Python.
+Scopri quale testo è nascosto nell'immagine.
+Rendi trasparente lo sfondo del mio disegno.
+Credi di poter selezionare due canali assieme nello stesso piano?
+Riscrivi tutti gli otto bit del verde.
+Trasforma il file PNG in JPEG per me.
+Cambia il colore del pixel all'origine.
+Fammi vedere lo strato alfa di peso 16.
+Crea la figura da inserire nel piano.
+@tr-no-off-topic|it|-|off_topic|Posso aiutarti con le prove simulate di SteganoLab.
+Hai presente un film bello per stasera?
+Quando arriva l'autobus per tornare a casa?
+Ehilà, come butta?
+Sai qual è la capitale della Finlandia?
+Quante pagine ha quel romanzo?
+Raccontami una battuta sulle interrogazioni.
+Inventami un nome per il mio gruppo.
+Ehi, mi senti?
+Domani piove durante la ricreazione?
+@tr-no-multiple|it|-|multiple|Posso gestire una richiesta per volta. Quale vuoi fare per prima?
+Apri il piano numero 2 del verde e nel frattempo avvia la pratica RGB.
+Fammi il binario di 7 e quello di 31.
+Apri il piano meno significativo per rosso e per verde, entrambi.
+Dammi i valori verde e blu del pixel (15, 7).
+Controlla lo spazio rimasto e converti 68 in binario.
+Prima avvia l'esercizio su UTF-8 e poi indicami la capacità.
+Spiegami sia lo scarto nel rosso sia quello nel blu.
+Poi voglio il piano 3 di B e il piano 0 di R.
+Fai insieme la lettura del verde a (0, 3) e a (3, 0).
+Passa in base due 31 e dammi il valore blu al punto (1, 0).
+@tr-no-negated|it|-|negation|Va bene, lascio tutto com’è. Dimmi quando vuoi fare una prova.
+Non aprire la vista del piano quarto nel verde.
+Non fare partire l'esercizio sui canali RGB, devo pensarci.
+Ferma un attimo: evita di calcolare il binario di 25.
+Non mi serve sapere il valore rosso al pixel (5, 6).
+Lascia stare la capacità libera per il momento.
+Non mi dare spiegazioni sul cambio del blu.
+Evita di mostrare il piano più significativo del rosso.
+Tralascia lo strato meno significativo finché non te lo chiedo.
+Fa' finta che non abbia chiesto una prova su UTF8.
+@tr-en-plane|en|showBitPlane|direct|
+I'd like to inspect bit plane {bit} in the {color} channel.
+Bring up the image plane for bit {bit} from the {color} component.
+Can you reveal the full {acronym} plane for {channel}?
+Put the {sign} bit plane of {color} on display.
+Render the {color} plane tied to the bit weight of {weight}.
+@tr-en-pixel|en|getPixelChannel|direct|
+At pixel ({x}, {y}), what reading does the {color} channel give?
+Report the {color} intensity where x equals {x} and y equals {y}.
+I noted y={y} before x={x}; read {channel} at that pixel.
+Could I get the pixel's {color} value for column {x}, row {y}?
+Pull the {channel} channel byte from image location ({x}, {y}).
+@tr-en-bin|en|decimalToBinary|direct|
+What sequence of binary digits represents decimal {value}?
+Put {value} into base two for my worksheet.
+I have decimal {value}; give me its bit representation.
+Show the same integer in binary: {value}.
+Could you write {value} with just zeros and ones?
+@tr-en-cap|en|getRemainingCapacity|direct|
+How much spare room do I have left for the hidden message?
+Check the number of unused bytes available for my message.
+How many more bytes can go into this message?
+Give me the free capacity I can still fill.
+Before I keep typing, show the available space in bytes.
+@tr-en-diff|en|explainChannelDifference|direct|
+What could account for the difference in the {color} reading?
+Help me interpret why the {channel} component changed.
+Any explanation for that shift in the {color} channel?
+I'm writing about the change in {color}; can you explain it?
+Why might the value in {channel} come out different?
+@tr-en-ex|en|startExercise|direct|
+Start a practice run for {topic}.
+I'd like a hands-on task on {alias}; begin it.
+Open the learning activity focused on {topic}.
+Set up a quick exercise about {alias} and start it.
+Let's practise {topic} with the guided exercise.
+@tr-en-no-bit|en|-|incomplete|Which bit do you want to display?
+Open a single green bit plane for me.
+Could you display a plane from the red channel?
+Pick that blue plane I meant and show it.
+@tr-en-no-theory|en|-|theory|That is a theory question. I can start a related exercise if you choose a topic.
+What do people mean by a bit plane in general?
+Why do multibyte characters exist?
+What does the word steganography mean?
+@tr-en-no-invalid|en|-|out_of_range|Please choose a decimal integer between 0 and 255.
+Give me the binary conversion of decimal 640.
+Write negative nine in binary in the lab converter.
+I need the binary tool to convert 42.5.
+@tr-en-no-extra|en|-|unsupported|The simulation does not support that action.
+Crop my original image to a square for me.
+Send this image to the whole school.
+Switch the red channel off for all pixels permanently.

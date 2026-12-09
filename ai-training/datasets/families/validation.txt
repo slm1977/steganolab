@@ -1,0 +1,221 @@
+# Formulazioni riservate alla selezione su validation.
++it|Rifaccio il passaggio per controllare.
++it|Ho un dubbio sulla consegna.
++it|Questo dettaglio mi interessa.
++en|Checking the last item in my notes.
++en|I have a question for the next step.
+@va-plane-focus|it|showBitPlane|contrast|panel
+Nel piano del {color} metti in evidenza il bit {sign} significativo anziché quello {opposite} significativo.
+Apro una vista per il {color}: evidenzia soltanto il bit {sign} significativo.
+Posso vedere in un piano la posizione del bit {sign} significativo nel {color}?
+@va-plane-card|it|showBitPlane|classroom|
+Scheda di scomposizione: il {color} in posizione {bit} va riportato come piano completo.
+Per la scheda devo osservare la vista del bit {bit} del {color} come piano.
+Nell'elenco degli strati RGB espandi la voce {channel} alla posizione {bit}.
+Visualizza la mappa derivata dalla posizione {bit} nel canale {channel}.
+Nella scomposizione del {color} fammi esaminare tutta la griglia del bit {bit}.
+Metti a fuoco un solo strato: {channel} alla quota di bit {bit}.
+Canale {color}, contributo {weight}. Voglio vedere la superficie di quel bit.
+Dalla componente {channel} prendi il bit che pesa {weight} e apri il suo piano.
+Costruisci la vista separata per il bit di peso {weight} nel {color}.
+Nella figura di analisi mi occorre lo strato con contributo {weight} sul {color}.
+@va-plane-bookmark|it|showBitPlane|colloquial|
+Non vedo bene il disegno: apri solo il piano {bit} sul {color}.
+Puoi farmi sbirciare la mappa {acronym} nel {color}?
+Dammi un colpo d'occhio sullo strato numero {bit} del canale {channel}.
+Mi apri la figura della scomposizione del {color} alla posizione {bit}?
+Scorro i piani: fermiamoci su {channel}, {acronym}.
+Prendiamo tutta la parte {color}, ma come piano limitato al bit {bit}.
+Mi togli il resto dalla vista e mi lasci il piano {acronym} in {channel}?
+@va-plane-glitch|it|showBitPlane|typo|
+Renderiza la griglia del piano nr {bit} per il {color}.
+A scherrmo mi fai il piano {bit} riferito a {channel}?
+Nelle scomposizzioni apri {color} alla posizione di bit {bit}.
+@va-pixel-grid|it|getPixelChannel|reversed|swap
+Dalle note leggo y:{y} / x:{x}. A quel pixel estrai l'intensità {color}.
+Riga y impostata a {y}; colonna x impostata a {x}. Dammi il dato {channel} del pixel.
+Se prendo Y di {y} e X di {x}, quanto c'è nella banda {color} della cella?
+@va-pixel-lookup|it|getPixelChannel|classroom|
+Trova il dato del {color} per il campione puntuale con ascissa {x}, ordinata {y}.
+Nell'intersezione di colonna {x} e riga {y} voglio il byte {channel}.
+Per quella singola posizione di griglia [{x};{y}] rileva il livello {color}.
+Per riportare la lettura del {color} controlla il quadratino in ({x}, {y}).
+Corrispondenza punto-valore: con {x} a destra e {y} in basso rileva il {color} del pixel.
+Il campione con X a {x} e Y a {y} ha un'intensità sulla banda {channel}: indicamela.
+Nella mia tabella la riga del pixel ({x}, {y}) è monca del canale {color}: leggilo.
+Mi recuperi la sola misura {channel} per la casella alle coordinate ({x}, {y})?
+@va-pixel-only|it|getPixelChannel|contrast|
+Nel punto ({x}, {y}) dammi il byte {color}, ignora la lettura precedente del {other}.
+Non voglio la terna: a ({x}, {y}) tira fuori il solo dato {channel}.
+Su quel pixel che ha riga {y} e colonna {x}, prendiamo il canale {color}, per ora.
+@va-pixel-snippet|it|getPixelChannel|colloquial|
+Mi occupi tu della lettura del {color}? Punto preciso: x {x}, y {y}.
+Il numerino {channel} del quadratino ({x}, {y}), quale sarebbe?
+Mi andrebbe bene il numero riferito a {color}, pos {x} / {y}, come pixel.
+Qui faccio una misura al volo: dammi il {color} del pixel in ({x}, {y}).
+@va-pixel-mistyped|it|getPixelChannel|typo|
+Mi fai il campionamnto del {color} in ({x}, {y})?
+Alla collonna {x} e riga {y}, leggi il valore su {channel}.
+@va-bin-table|it|decimalToBinary|classroom|
+Completa la casella delle cifre 0/1 relativa alla riga del decimale {value}.
+La coppia che devo scrivere inizia con {value} in decimale; completa la parte binaria.
+Segno {value} sotto «decimale»; quale annotazione va sotto «binario»?
+Nel foglio delle potenze scrivi il corrispondente di {value} con le sole cifre binarie.
+Devo mettere a fianco di {value} il suo equivalente con alfabeto binario.
+Verifica la notazione binaria del dato decimale {value} per il mio prospetto.
+Nella consegna compare {value} come dato da esprimere con i bit.
+@va-bin-read|it|decimalToBinary|direct|
+Quali cifre costituiscono l'espansione binaria dell'intero {value}?
+Riscrivi {value} secondo la notazione posizionale in base 2.
+Corrispondenza richiesta: da {value} espresso in decimale al codice binario.
+Voglio leggere {value} come sequenza ordinata di bit.
+Usa l'alfabeto binario per riprodurre il numero decimale {value}.
+Puoi rendere {value} nella notazione a due simboli del laboratorio?
+@va-bin-jot|it|decimalToBinary|colloquial|
+{value} è il dato di partenza e a me serve quello fatto di bit.
+Sul compito metterei {value}, ma in versione zero-uno: puoi farla?
+C'ho {value} scritto normalmente e devo esprimerlo in base 2.
+Fa' uscire i bit che servono per comporre {value}.
+Scusa se te lo chiedo così: {value}, versione tutta 0 e 1.
+@va-bin-fingers|it|decimalToBinary|typo|
+Ricavmi la sequenza a due cifre di {value} decimale.
+Mi rendi {value} usando notazzione binaria?
+@va-cap-budget|it|getRemainingCapacity|classroom|
+Nel conto del messaggio aggiungi il dato dei byte che posso ancora utilizzare.
+Sulla legenda indico il margine di inserimento residuo rispetto alla capacità totale.
+Mi riporti la quantità di byte tuttora utilizzabile per aggiunte al messaggio?
+Dalla scheda prendo il valore dell'avanzo prima di fare la prova di inserimento.
+Ci serve il dato attuale del residuo sul testo che può ospitare la copertura.
+Nel resoconto voglio riportare solo l'avanzo di capacità a partire da questo punto.
+La voce «residuo» è vuota: leggi la capienza che resta per il messaggio.
+@va-cap-more|it|getRemainingCapacity|colloquial|
+Se aggiungo il finale, quanto posso occupare da qui in avanti?
+Me lo leggi prima che decida se accorciare il messaggio, quello che mi resta?
+Vorrei capire quanto poco posso ancora scrivere dentro.
+Quanto testo in più entra se continuo la stessa prova, in byte?
+Roba rimasta libera nel messaggio: quant'è?
+Mi dici se sono stretto con lo spazio e mi dai i byte liberi?
+Per un'altra frase devo sapere la quota rimanente.
+In questa prova c'è margine per altro testo? Mi dici quanto?
+@va-cap-reading|it|getRemainingCapacity|direct|
+Riporta la differenza tra la capacità totale e la quota già usata dal messaggio.
+Valuta quanti byte sono attualmente a disposizione per l'inserimento.
+Qual è la misura del residuo per ulteriori dati?
+Rileva quanto mi rimane dell'area destinata alla scrittura nascosta.
+Indicami il valore ancora spendibile per estendere il testo.
+Puoi quantificare il residuo in byte del messaggio su cui sto lavorando?
+@va-diff-observation|it|explainChannelDifference|classroom|
+Aiutami ad attribuire una causa alla discordanza che ho segnato sulla componente {color}.
+Come giustifico nel resoconto che è diversa proprio la misura {channel}?
+Vorrei motivare il disallineamento che noto tra i due valori del {color}.
+Nella tabella mi è saltata all'occhio una variazione nel {color}: quale interpretazione ha?
+Ho distinto i tre canali e devo commentare lo scostamento di {channel}.
+Per rispondere alla domanda della scheda serve spiegare l'anomalia sul {color}.
+Cosa potrebbe spiegare il mutamento osservato nella banda {channel}?
+@va-diff-notes|it|explainChannelDifference|colloquial|
+Sul {color} mi appare una differenza: mi aiuti a capire cos'è che l'ha provocata?
+Ho messo il dito su {channel} perché vedo un salto: perché proprio lì?
+C'è questa cosa del {color} che varia, come faccio a capirne il perché?
+Sono bloccato sullo scarto del {color}; che idea devo farmi?
+No aspetta, mi sto chiedendo da cosa dipende la modifica di {channel}.
+Mi dai una mano con il fatto che {color} ha due valori diversi fra prima e dopo?
+@va-diff-direction|it|explainChannelDifference|contrast|
+Parlo dello scostamento in {channel}; spiegamelo concentrandoti sul {color}.
+Il {other} non è il punto: vorrei il perché del cambiamento del {color}.
+Mi chiarisci come leggere il mutamento del {color}, tralasciando la variazione di {other}?
+@va-diff-misspelling|it|explainChannelDifference|typo|
+Puoi giustifcare lo scostamento nella misura {channel}?
+Da dove viene la variazion nella componente {color}?
+@va-ex-entry|it|startExercise|direct|
+Vorrei aprire una sessione di esercitazione a proposito di {topic}.
+Guidami nella prova operativa su {alias}, dall'inizio.
+Fai partire la simulazione d'allenamento che tratta {topic}.
+Lancia un'attività dove si usa {alias} per mettersi alla prova.
+Per imparare {topic} metti in corso un compito pratico.
+Apri la sezione esercizi direttamente sul tema {alias} e comincia.
+@va-ex-selfcheck|it|startExercise|classroom|
+Per l'autovalutazione scelgo la pratica su {alias}; lanciala.
+Passo dalla lettura alla prova di laboratorio su {topic}, me la avvii?
+Voglio verificare se ho assimilato {topic}: cominciamo con la scheda di pratica.
+Manca la parte di esercizi su {alias} che devo fare da qui, iniziala.
+Prendo l'esercitazione {topic} per completare il diario di laboratorio.
+Come ripasso attivo di {alias} puoi darmi inizio a un esercizio?
+@va-ex-available|it|startExercise|colloquial|
+Mi faresti provare sul serio {topic} aprendo un esercizio?
+Prossimo giro tocca a {alias}, mi metti la prova?
+Per me è tempo di esercitarsi su {topic}. Facciamolo.
+Oh, è possibile cominciare la prova pratica che riguarda {alias}?
+@va-ex-swap|it|startExercise|contrast|
+Ho chiuso la parte di teoria: adesso scegli e avvia l'esercitazione su {topic}.
+Passa alla scheda con esercizi su {alias} e avviane uno.
+@va-no-either|it|-|ambiguous|Indica quale posizione e quale canale RGB vuoi visualizzare.
+C'è da aprire il piano in G oppure in B, ma manca anche il numero.
+Avrei segnato il meno significativo e il più significativo come stessa scelta. Apri quello giusto.
+La sigla che volevo era R o B, bit di peso 8; non riesco a decidere.
+@va-no-empty-bit|it|-|incomplete|A quale posizione del bit o peso ti riferisci?
+Ho cerchiato il verde, mi fai vedere un suo singolo strato?
+Per il rosso usa la vista su un bit, non ho trovato quale.
+In B vorrei quella rappresentazione a piano singolo.
+@va-no-empty-pixel|it|-|incomplete|Mi occorrono le due coordinate del pixel e un canale RGB.
+La y non l'ho ancora scritta, ma mi dici il valore G con x pari a 0?
+Sulla riga 11 voglio misurare il rosso di una cella.
+Ho un pixel a (6, 4), mi devi leggere un canale.
+@va-no-empty-choice|it|-|incomplete|Quale argomento scegli tra LSB, MSB, RGB e UTF-8?
+Faccio il percorso di esercitazione, dai il via.
+Vorrei cimentarmi nella modalità pratica, scegliamo poi il tema.
+Diamo inizio alla prova guidata?
+@va-no-invalid-plane|it|-|out_of_range|Le posizioni dei piani RGB sono interi da 0 a 7.
+Imposta il livello del blu sul bit con indice meno cinque.
+Voglio la figura del rosso per il bit che chiamo numero 11.
+Nell'elenco dei piani in G scegli l'indice 16.
+@va-no-invalid-bin|it|-|out_of_range|Indica un valore intero tra 0 e 255 per la conversione.
+Prendi la cifra decimale 1024 e dammi la scrittura binaria del byte.
+Nelle cifre 0/1 mi serve il numero 12,25 espresso con lo strumento.
+Dal laboratorio voglio la codifica binaria dell'intero meno trenta.
+@va-no-theory|it|-|theory|La richiesta è teorica. Posso avviare un esercizio se scegli un tema supportato.
+Qual è l'idea che sta dietro alla codifica UTF 8?
+Quanto vale una posizione di bit se conto dalla destra?
+La componente verde è un colore o un numero, in generale?
+Mi spieghi cosa vuol dire rappresentare qualcosa con due simboli?
+In teoria la posizione in cui inizia il messaggio influisce sulla capacità?
+@va-no-external|it|-|unsupported|Questa azione non è tra quelle simulate dal Playground.
+Imposta il contrasto della foto al massimo.
+Estrapola l'ordine di scansione dal file salvato.
+Cambia tutto l'azzurro dell'immagine con il bianco.
+Apri una prova sulla codifica Morse.
+Mostra i bit del canale A nel foglio dei piani.
+@va-no-several|it|-|multiple|Quale delle richieste vuoi affrontare per prima?
+Sul pixel (2, 4) fammi due letture, il verde e il rosso.
+Dammi prima il valore decimale 8 riscritto in binario e poi quello di 24.
+Scegli il piano MSB del blu e apri pure l'esercitazione sull'MSB.
+Mostrami il piano 4 di G assieme al piano 6 di R.
+Segna la capacità che rimane e poi spiegami la variazione del verde.
+@va-no-pause|it|-|negation|D’accordo. Aspetto una richiesta di prova.
+Per ora non visualizzare lo strato meno significativo in R.
+Rinuncio alla richiesta di leggere il rosso del quadratino (1, 2).
+Non far partire la pratica dedicata a UTF-8.
+Saltiamo il controllo di quanti byte si possono ancora aggiungere.
+@va-no-other|it|-|off_topic|Posso aiutarti con le prove simulate di SteganoLab.
+Secondo te come si organizza bene la gita?
+Nel weekend c'è qualche partita interessante?
+Che programmi hai per oggi?
+Come si dice «merenda» in francese?
+@va-en-plane|en|showBitPlane|classroom|
+For my lab diagram, display the {color} plane that comes from bit position {bit}.
+Open the {color} layer corresponding to a bit of weight {weight}.
+@va-en-pixel|en|getPixelChannel|reversed|
+Find the image sample with row y={y} and column x={x}, then check its {color} value.
+Measure just the {channel} level in the grid square with y at {y} and x at {x}.
+@va-en-bin|en|decimalToBinary|classroom|
+I need the binary column filled in for the row labelled {value}.
+Express the decimal entry {value} as a base-2 numeral.
+@va-en-cap|en|getRemainingCapacity|colloquial|
+If I append another line, what's my byte budget from here?
+@va-en-diff|en|explainChannelDifference|classroom|
+What can I say about the cause of the discrepancy in the {color} component?
+@va-en-ex|en|startExercise|classroom|
+Launch the hands-on part for my review of {topic}.
+@va-en-no-action|en|-|negation|All right. I’ll wait until you want to try an exercise.
+Wait, hold off on starting the exercise about RGB.
+@va-en-no-other|en|-|off_topic|I can help with the SteganoLab simulation.
+What time does the library close tonight?

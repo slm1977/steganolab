@@ -1,0 +1,12 @@
+{
+  "dataset_version": "1",
+  "seed": 20261209,
+  "split_sizes": {"train": 1600, "validation": 200, "test": 200},
+  "negative_percent": 20,
+  "english_percent": 5,
+  "max_per_form": 4,
+  "full_coverage": true,
+  "max_context_tokens": 32768,
+  "max_new_tokens": 64,
+  "tokenizer_sha256": "69fde4ada54844b6a7b94494e97f93c581c80cc6610c87e7b45d223077542169"
+}

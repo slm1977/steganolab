@@ -42,6 +42,8 @@ Il prototipo separato [AI Playground](ai-playground.html) si apre dal server loc
 
 La modalità sperimentale **Function Calling** del Playground valida chiamate simulate con FunctionGemma 270M ONNX su CPU (WASM). Include preset, un editor JSON e i risultati del singolo turno. Il modello si carica dal pulsante «Carica modello», come in modalità Conversazione. [Uso, formato e verifiche di FC-01](docs/ai/FUNCTION_CALLING.md)
 
+Il corpus sintetico per il fine-tuning supervisionato di FunctionGemma e i comandi di verifica sono documentati in [FC-02 · Dataset](ai-training/README.md).
+
 Su **Transformers.js · GPU** puoi scegliere la variante ONNX `q4` o `q4f16`. La seconda richiede che il modello offra quella variante e l’adattatore WebGPU supporti `shader-f16`. Se i file della variante scelta mancano dalla cache, il caricamento richiede Internet. Dopo un errore del runtime GPU, ricarica la pagina prima di provare l’altra variante.
 
 Apri **Model Manager · Cache e memoria** per vedere i file dei modelli Hugging Face nelle cache WebLLM e Transformers.js. Il pannello somma i byte dei file leggibili, anche se il download è parziale. Le dimensioni escludono lo spazio aggiuntivo usato dal browser per la gestione della cache. Lo stato RAM o GPU si riferisce al modello caricato nella scheda corrente, senza misurarne la memoria effettiva. Scaricalo dalla memoria prima di usare **Elimina dalla cache**. L’eliminazione riguarda i file del modello selezionato. Le librerie WASM di WebLLM restano disponibili per gli altri modelli. Il pannello accede solo a Cache Storage per l’origine corrente (protocollo, host e porta) nel profilo in uso.

@@ -1,0 +1,223 @@
+# Famiglie del test redatte dopo il congelamento delle sorgenti di sviluppo.
++it|Ora provo a vedere se ho capito.
++it|Prima di chiudere devo sciogliere un dubbio.
++it|Posso farti un'ultima richiesta?
++en|Here's a check I want to do on my own.
++en|This is the item I got stuck on.
+@te-plane-toggle|it|showBitPlane|contrast|panel
+Nella scomposizione del {color}, apri la tavola corrispondente al bit {sign} significativo.
+Dei due estremi del byte prendi quello {sign} significativo in {channel} e proiettane il piano.
+Puntiamo sul {color}: voglio in vista lo strato {sign} significativo del byte.
+@te-plane-decomposition|it|showBitPlane|classroom|
+La posizione {bit} nel byte {channel} genera un piano; fammelo osservare.
+Per confrontare i livelli mostra l'intera matrice ricavata dal bit {bit} del {color}.
+Nella matrice dei piani la riga che mi interessa è {channel}, l'indice scritto è {bit}: apri quello.
+Mi occorre la vista della figura scomposta al livello {bit}, prendendo il {color} come sorgente.
+Evidenzia tutta la distribuzione del bit in posizione {bit} per la componente {color}.
+Ispeziono il contributo {weight} alla somma del byte: vediamo il piano sul {color}.
+La legenda assegna peso {weight} a un bit. Visualizza il suo piano nella banda {channel}.
+Nella mappa voglio solo il contributo di peso {weight} della componente {color}.
+Rappresenta tutta la superficie associata al bit che ha valore posizionale {weight}, in {channel}.
+@te-plane-request|it|showBitPlane|colloquial|
+Per una volta vorrei vedere il {color} come piano, proprio quello del bit {bit}.
+Possiamo guardare soltanto la fetta {bit} della parte {color}, come piano di bit?
+Mi incuriosisce cosa viene fuori mettendo in vista il piano {bit} di {channel}.
+Mi fai apparire lo strato {acronym} della banda {color} in una volta sola?
+Quella che vorrei aprire è la mappa numero {bit} per la componente {color}, ci arrivi?
+Dal canale {channel} mi apriresti la figura che corrisponde a {acronym}?
+@te-plane-dictated|it|showBitPlane|direct|
+Canale da usare: {channel}. Indice: {bit}. Visualizzazione richiesta: piano di bit.
+Produci una vista planare basata sul bit di indice {bit} della componente {color}.
+Separa il piano avente indice di bit {bit} dal canale {color} per poterlo vedere.
+@te-plane-keyboard|it|showBitPlane|typo|
+Nel pannnello dei bit puoi dispiegare il piano {bit} di {channel}?
+Fai apparire la matrice del bt {bit} per il {color}.
+@te-pixel-order|it|getPixelChannel|reversed|swap
+Inserisco l’ordinata {y} prima dell’ascissa {x}: che intensità ha il {color} di quel pixel?
+Per esprimere il punto scrivo la verticale {y} e l'orizzontale {x}: mi serve il numero in {channel}.
+Del pixel con Y={y}; X={x}, mostrami singolarmente la lettura del {color}.
+@te-pixel-index|it|getPixelChannel|classroom|
+Quale valore numerico posso associare alla componente {color} del campione all'indirizzo ({x}, {y})?
+Sto cercando il valore del {color} in quella posizione della matrice identificata da x={x} e da y={y}.
+Il punto dell'immagine è alla colonna {x} sulla riga {y}. Qual è il suo valore nella banda {channel}?
+Per la mappa dei campioni mi serve un numero: la componente {color} della cella in ({x}, {y}).
+Nel mio schema ho l'ascissa {x} accanto all'ordinata {y}; estrai la misura del {color}.
+Nel campionamento singolo di {channel}, quale numero restituisce la cella x {x} y {y}?
+Alla voce ({x}, {y}) scrivi la lettura del canale {color} del pixel.
+Considera il pixel con indirizzo P({x}, {y}) e fammi sapere il suo dato {channel}.
+@te-pixel-quick|it|getPixelChannel|colloquial|
+Mi fai il favore di guardare quanto segna {channel}, come pixel prendi ({x}, {y}).
+C'è un numero che mi manca, quello del {color} per il quadratino in ({x}, {y}).
+Senza cambiare nulla, che dato esce sul {color} se punto a ({x}, {y})?
+Al pixel ({x}, {y}) sto guardando solo il {color}: quant'è?
+Per me è difficile leggere la griglia, ecco x {x} e y {y}: mi dici il valore {color}?
+@te-pixel-switch|it|getPixelChannel|contrast|
+Tieni x a {x} e y a {y}; nell'ispezione del pixel sostituisci la lettura del {other} con quella del {color}.
+I riferimenti ({x}, {y}) sono corretti; ho bisogno della lettura della componente {color} in quel punto.
+Escludi gli altri colori dalla lettura e indica il valore {channel} al pixel che sta in ({x}, {y}).
+@te-pixel-typo|it|getPixelChannel|typo|
+Al pto ({x}, {y}) leggi quanto risulta nella banda {color}.
+Mi annotti la misura in {channel} al pixel con ascisca {x} e ordinata {y}?
+@te-bin-pencil|it|decimalToBinary|classroom|
+Nel promemoria mi è rimasto da tradurre in base 2 l'intero {value}.
+La coppia di notazioni deve rappresentare lo stesso valore: al decimale {value} aggiungi la scrittura binaria.
+Da {value} voglio la colonna dei bit per vedere quali posizioni sono accese.
+Scrivo prima il dato {value}; fammi completare il risultato espresso come numero binario.
+Nella sequenza dei decimali assegnati sto facendo {value}; puoi calcolarne l'equivalente a bit?
+Voglio controllare che le mie divisioni portino al risultato giusto: esprimi {value} in binario.
+Mi occorrono le cifre, dall'alto peso al basso, della rappresentazione binaria di {value}.
+@te-bin-readout|it|decimalToBinary|direct|
+Restituisci l'espansione di {value} con cifre 0 e 1.
+Prendi la quantità {value} dalla notazione decimale e riformulala con cifre binarie.
+Nota l'intero in ingresso ({value}) e calcola il suo valore espresso in base 2.
+Genera il numero binario equivalente al decimale scritto fra parentesi ({value}).
+Quale stringa di 0 e 1 corrisponde precisamente a {value} in decimale?
+Ti chiedo una conversione puntuale, con input decimale {value} e uscita binaria.
+@te-bin-brief|it|decimalToBinary|colloquial|
+Ho trovato {value}, adesso mi dici come finisce scritto coi bit?
+Facciamo il giro dei numeri: mi dai la versione a base due di {value}?
+Sono fermo qui: {value}. Come va messo con le cifre del binario?
+A me bastano gli uni e gli zeri del {value} decimale, li tiri fuori?
+Mi son perso: parti da {value} e fammi avere la forma a bit.
+@te-bin-typo|it|decimalToBinary|typo|
+Esprmmi l'intero {value} con le cifre della base due.
+Del nmro {value} dammi il risultto della conversione a bit.
+@te-cap-fit|it|getRemainingCapacity|classroom|
+Per la prova di inserimento devo rilevare il margine che la copertura concede ancora al testo.
+Mi indichi con una misura in byte quanto manca alla saturazione del messaggio?
+Sulla mia griglia d'analisi la colonna libera si riferisce ai byte che si possono ancora aggiungere. Quale numero inserisco?
+L'attività mi chiede di trovare l'avanzo tra posto utilizzabile e byte del testo presenti.
+Voglio annotare la quantità di payload aggiuntivo consentito nella prova attuale.
+Quantifica la capacità di accogliere altro testo dopo quello già conteggiato.
+Da questo punto della prova devo calcolare il residuo sfruttabile per nuovi dati.
+@te-cap-hesitate|it|getRemainingCapacity|colloquial|
+C'è spazio dopo quello che ho scritto? Dimmi quanto ne lasceresti ancora usare.
+Ogni volta che allungo la frase mi viene il dubbio: di quanti byte posso ancora allungarla?
+Mi dice poco sapere quanto ho usato; puoi darmi quello che rimane per le aggiunte?
+Per l'ultimo pezzo mi serve sapere il margine di byte che mi ritrovo.
+E se volessi nasconderci un po' di roba in più, quanto ne entrerebbe?
+Mi avanza posto o sforo già con un'aggiunta? Mi basta il dato in byte.
+Lo spazio per quello che posso aggiungere al messaggio, com'è messo?
+@te-cap-quantity|it|getRemainingCapacity|direct|
+Indica il numero di ulteriori byte accettabili a partire dal contenuto corrente.
+Vorrei un dato sulla quantità ancora inseribile nella copertura.
+Mostrami il limite residuo disponibile per estendere il messaggio.
+Calcola l'avanzo di capacità espresso in byte utilizzabili.
+Quanto spazio libero si conta ancora per il payload del testo?
+Restituisci il saldo dei byte disponibili nella prova d'inserimento.
+@te-diff-reading|it|explainChannelDifference|classroom|
+Nelle mie misure la banda {channel} ha uno scarto: quale causa potrei considerare?
+Devo collegare l'alterazione del {color} a quello che ho osservato, mi spieghi come?
+Come commenteresti il salto che appare nella lettura del {color} durante il confronto?
+Chiedo una chiave per interpretare la diversa lettura nella componente {channel}.
+Il canale {color} viene misurato prima e dopo con risultati diversi; come lo motivo?
+Per descrivere il passaggio fra le due misure, vorrei ragionare sulla variazione del {color}.
+La discrepanza in {channel} si può spiegare partendo dall'osservazione? Aiutami a interpretarla.
+@te-diff-react|it|explainChannelDifference|colloquial|
+Mi ha spiazzato il nuovo numero nella banda {color}. Che cosa potrebbe averlo cambiato?
+È la modifica sul {color} che non capisco, sai dirmi a cosa può essere dovuta?
+Sto ancora fissando questa differenza in {channel}, mi aiuti a leggere cosa indica?
+Prima il {color} aveva un altro valore: che cosa può c'entrare con la prova?
+C'è uno scarto fra i numeri del {color}, come faccio a spiegarmelo?
+Come posso giustificare in parole mie la modifica che appare sul dato {channel}?
+@te-diff-colors|it|explainChannelDifference|contrast|
+Escludendo il {other}, dai un senso al valore che è risultato diverso nel {color}.
+L'anomalia che mi interessa interpretare è sulla banda {channel}, cioè sul {color}.
+Avevo scambiato le due misure: interpreta la discordanza che riguarda il {color}.
+@te-diff-typo|it|explainChannelDifference|typo|
+Per quale raggione la banda {channel} ha mostrato una variazione?
+Mi dai una spiegaz per la lettura diversa della componente {color}?
+@te-ex-pick|it|startExercise|direct|
+La prova che desidero svolgere riguarda {topic}, mandala in esecuzione.
+Avvia la sezione in cui posso mettermi alla prova con {alias}.
+Voglio passare subito a un esercizio che coinvolga {topic}.
+Apri un percorso breve di pratica incentrato su {alias}.
+Per questa sessione comincia con un'attività dedicata a {topic}.
+Dammi il via alla prova operativa sulla parte relativa a {alias}.
+@te-ex-revision|it|startExercise|classroom|
+Per controllare la preparazione, fammi affrontare un'attività guidata con tema {topic}.
+Nella parte pratica della consegna scegli {alias} e fai iniziare l'esercitazione.
+Ho letto il capitolo su {topic}; metti in moto un esercizio per provarlo.
+Adesso che ho finito gli appunti voglio esercitarmi sul tema {alias}.
+Sulla scheda di autovalutazione manca una prova su {topic}: aprila per svolgerla.
+Voglio allenarmi per la prossima volta con il tema {alias}, l'esercizio si può avviare?
+@te-ex-take|it|startExercise|colloquial|
+Sto andando in confusione con {topic}, fammi fare una prova pratica per capirlo.
+Per iniziare ad allenarmi va benissimo {alias}, fammi entrare nell'esercizio.
+Un giretto di prova su {topic} lo facciamo adesso?
+Il prossimo esercizio lo voglio mettere su {alias}; puoi dargli il via?
+Fammici provare in pratica con {topic}, apri l'attività.
+@te-ex-replace|it|startExercise|contrast|
+Oggi lascio perdere l'altro tema e faccio il percorso d'allenamento su {topic}: avvialo.
+Per ora tralascia le spiegazioni e mettimi alla prova con {alias}.
+@te-no-torn|it|-|ambiguous|Indica un solo piano con posizione del bit e canale RGB.
+Ho il peso 16 annotato sia con R che con G, non so a quale dei due applicarlo.
+Mi avevano detto isolare il blu ma ho appuntato anche il verde. La posizione è 4: quale piano apro?
+Ho segnato due posizioni alternative per il rosso, indice 1 oppure 6, devo capire quale.
+Nel piano del canale B ho confuso l'indice con il peso: c'è scritto soltanto 4.
+@te-no-pending|it|-|incomplete|Mi serve il codice del canale e la posizione del bit per aprire un singolo piano.
+Devo far comparire uno strato, so soltanto che il contributo vale 32.
+Vorrei osservare il piano della componente blu senza ancora scegliere la posizione.
+Proietti il bit-plane che abbiamo scelto prima? Non ho scritto i riferimenti.
+@te-no-data|it|-|incomplete|Indica il canale RGB e le due coordinate del pixel che vuoi leggere.
+Vorrei il valore G all'ascissa 11, non ho trovato l'ordinata.
+Il pixel da misurare è in posizione (9, 0), non ho scelto la banda.
+Il dato di intensità del rosso mi serve per quel quadratino, ti scrivo le coordinate dopo.
+@te-no-bad-pos|it|-|out_of_range|Le coordinate devono essere intere e non negative.
+Puoi campionare il livello B in corrispondenza di (16, -4)?
+In y=3 e x=-7 voglio la lettura della banda verde.
+Se la colonna vale 10, il rosso sul pixel alla riga 2,7 me lo leggi?
+@te-no-bad-value|it|-|out_of_range|Il convertitore richiede un intero da 0 a 255.
+Nella mia tabella voglio inserire il risultato in base due di 864.
+C'è il numero meno 27 da trascrivere con zero e uno nel convertitore.
+Come si inserisce nel convertitore binario il decimale 13,125? Fallo tu.
+@te-no-bad-bit|it|-|out_of_range|Usa un indice intero da 0 a 7 o il peso di un singolo bit.
+Fai uscire la mappa del bit con contributo 12 nella componente blu.
+Apri la tavola relativa al bit di indice meno due per R.
+Sul rosso rifai il piano con la posizione impostata a 15.
+@te-no-concept|it|-|theory|È una domanda teorica. Posso avviare un esercizio se scegli un tema supportato.
+Nella scheda c'è scritto «significativo»: da che cosa si riconosce in una sequenza di bit?
+Il valore 255 spiega in qualche modo perché i canali hanno 8 bit?
+Come vengono interpretati i byte di una parola con accenti?
+Quale relazione c'è tra l'immagine in bianco e nero di un piano e quella a colori che gli sta dietro?
+Qual è la differenza di principio tra un valore RGB e uno RGBA?
+@te-no-remote|it|-|off_topic|Posso aiutarti con le prove simulate di SteganoLab.
+Mi suggerisci una canzone per il tragitto a scuola?
+A che ora è la riunione dei rappresentanti?
+Scrivi tre righe per scusarmi del ritardo.
+Puoi consigliarmi un bar vicino?
+@te-no-operation|it|-|unsupported|Questa azione non è gestita dalla simulazione.
+Prendi il file già esportato e aggiungi un messaggio al suo interno.
+Intesta la prova col mio nome e inviala al docente.
+Dal mio programma apri una lezione sulla codifica Base64.
+Aggiungi una componente alfa alla foto aperta.
+Rinomina il file che ho caricato e salvane una copia.
+@te-no-bundle|it|-|multiple|Quale operazione vuoi svolgere per prima?
+Sul canale rosso dammi entrambe le rappresentazioni LSB e MSB.
+Segna la lettura del blu a (3, 10) e del rosso a (1, 7).
+Attiva una pratica su MSB mentre misuri lo spazio per il testo.
+Trascrivi in binario sia 9 che 170, e poi mi dici quale è più lungo.
+Puoi dirmi perché è variato il rosso e subito dopo mostrarmi il piano 2 del verde?
+@te-no-retract|it|-|negation|D’accordo, aspetto che tu scelga una prova.
+Avevo chiesto il dato B del punto (6, 8), ma ritiro la richiesta.
+La tavola di peso 4 nel rosso per ora deve restare chiusa.
+Niente pratica su LSB oggi, non avviarla.
+Stavolta tralascia il passaggio a binario del numero 29.
+@te-en-plane|en|showBitPlane|direct|
+For {color}, display the layered view restricted to bit number {bit}.
+Show me where the weight-{weight} bit forms a plane in {channel}.
+@te-en-pixel|en|getPixelChannel|direct|
+Column index {x} and row index {y} identify my pixel; return its {color} reading.
+Look up one image sample: ({x}, {y}), with {channel} as the channel.
+@te-en-bin|en|decimalToBinary|colloquial|
+Can I have the zeros-and-ones version of the number {value}?
+@te-en-cap|en|getRemainingCapacity|direct|
+Tell me the remaining byte allowance before the hidden text reaches its limit.
+@te-en-diff|en|explainChannelDifference|colloquial|
+What's behind the shift I see in the {color} level?
+@te-en-ex|en|startExercise|direct|
+Kick off the lesson exercise in which I can practise {topic}.
+@te-en-no-two|en|-|multiple|Which action should I do first?
+Open the green LSB plane and start the activity on UTF-8.
+@te-en-no-coordinate|en|-|out_of_range|Please use whole, non-negative coordinates for the pixel.
+Return the red channel value at x=-3 and y=7.

@@ -1,0 +1,15 @@
+{
+  "dataset_version": "1",
+  "split": "test",
+  "seed": 20261209,
+  "test_count": 200,
+  "test_sha256": "658c2cbc4960528d8f105ba0a14cfd5b753883f800abafe40bd09c1e2b8d45d2",
+  "schema_sha256": "2b0f7aacf205254683a63acc85dcc0a046da72c1b372113358ed973fef1f9215",
+  "test_source_sha256": "c8e24d1baa5ed4507e794cc40b107819cb37d23b22c4cef91af11cdb9895c133",
+  "test_generation": {
+    "english_percent": 5,
+    "negative_percent": 20,
+    "max_per_form": 4,
+    "full_coverage": true
+  }
+}
