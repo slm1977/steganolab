@@ -372,6 +372,47 @@
     assert(await cache.match(modelFile('test/other-cpu')), 'altro modello in cache');
   }, 1200, 'ai-playground.html');
 
+  await scenario('Benchmark WASM: smoke, schema, token ed esportazione', async () => {
+    set('split', 'test', 'change');
+    assert($('start').disabled, 'test non usato dallo smoke');
+    set('mode', 'full', 'change');
+    assert($('start').disabled && !$('confirm-label').hidden, 'conferma necessaria');
+    set('split', 'validation', 'change');
+    set('mode', 'smoke', 'change');
+    click('start');
+    await wait(() => $('status').textContent === 'Benchmark completato.', 'smoke benchmark');
+    equal($('progress').value, 12, 'casi registrati');
+    ['jsonl', 'csv', 'summary', 'manifest'].forEach(click);
+    equal(w.__downloads.length, 4, 'quattro artefatti');
+    const rows = (await w.__downloads[0].blob.text()).trim().split('\n').map(line => JSON.parse(line));
+    equal(rows.length, 12, 'JSONL completo');
+    equal(rows[0].input_ids[0], 2, 'BOS catturato dal worker');
+    equal(rows[0].output_ids.at(-1), 50, 'stop catturato dal worker');
+    equal(rows[0].prompt.split('<start_function_declaration>').length - 1, 6, 'sei strumenti');
+    const summary = JSON.parse(await w.__downloads[2].blob.text());
+    equal(summary.overall.formal_validity.numerator, 12, 'chiamate formalmente valide');
+    assert(summary.overall.exact_match.numerator < 12, 'validità distinta dalla semantica');
+    const manifest = JSON.parse(await w.__downloads[3].blob.text());
+    equal(manifest.runtime.environment.device, 'wasm', 'solo CPU WASM');
+    assert(/^[a-f0-9]{40}$/.test(manifest.runtime.model.revision), 'commit registrato');
+  }, 1000, 'ai-training/benchmark.html');
+
+  await scenario('Benchmark WASM: interruzione ed esportazione parziale', async () => {
+    click('start');
+    await wait(() => $('progress').value >= 1, 'primo caso benchmark');
+    click('stop');
+    await wait(() => $('status').textContent.includes('Benchmark interrotto'), 'stato interrotto');
+    click('summary');
+    click('manifest');
+    const summary = JSON.parse(await w.__downloads[0].blob.text());
+    const manifest = JSON.parse(await w.__downloads[1].blob.text());
+    assert(summary.recorded >= 1 && summary.recorded < 12, 'casi parziali conservati');
+    equal(summary.unmeasured, 12 - summary.recorded, 'casi non misurati');
+    equal(manifest.state, 'interrupted', 'stato nel manifest');
+    equal(manifest.recorded, summary.recorded, 'snapshot coerente');
+    assert(!$('start').disabled, 'nuovo avvio disponibile');
+  }, 1000, 'ai-training/benchmark.html');
+
   const requests = ['/deploy/style.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js'];
   await fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests, browser:navigator.userAgent, requests})});
 })().catch(error => fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests:[{name:'Harness', ok:false, error:String(error.stack || error)}], browser:navigator.userAgent})}));

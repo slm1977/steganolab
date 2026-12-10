@@ -49,7 +49,7 @@ const server = http.createServer((req, res) => {
   try { relative = decodeURIComponent(url.pathname.slice('/deploy/'.length)); } catch (_) { res.writeHead(400); res.end(); return; }
   const filename = path.resolve(root, relative);
   if (!filename.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
-  if (relative === 'index.html' || relative === 'guide.html' || relative === 'ai-playground.html') {
+  if (relative === 'index.html' || relative === 'guide.html' || relative === 'ai-playground.html' || relative === 'ai-training/benchmark.html') {
     // Installazione delle sonde prima degli script, senza modificare il file reale.
     fs.readFile(filename, 'utf8', (err, html) => {
       if (err) { res.writeHead(500); res.end(String(err)); return; }

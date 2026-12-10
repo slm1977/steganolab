@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmark FunctionGemma · SteganoLab</title>
+  <style>
+    body { font: 1rem/1.55 system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1rem;
+      color: #172237; background: #f5f7fb; }
+    h1 { line-height: 1.15; }
+    fieldset, section { border: 1px solid #bec8db; border-radius: .6rem; padding: 1rem; margin: 1rem 0;
+      background: white; }
+    label { display: block; margin: .35rem 0; }
+    select, button { font: inherit; margin: .2rem .4rem .2rem 0; padding: .3rem .6rem; }
+    button:not([disabled]) { cursor: pointer; }
+    progress { width: 100%; }
+    [role=status] { overflow-wrap: anywhere; }
+    a { color: #1b4883; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="../ai-playground.html">AI Playground</a>
+    <h1>Benchmark FunctionGemma</h1>
+    <p>Modello ONNX originale q4 su CPU (WASM). Il primo avvio può scaricare i file del modello.</p>
+    <fieldset id="settings">
+      <legend>Parametri della prova</legend>
+      <label for="split">Insieme</label>
+      <select id="split">
+        <option value="validation">Validation</option>
+        <option value="regression">Regressione FC-01</option>
+        <option value="test">Test congelato</option>
+      </select>
+      <label for="mode">Modalità</label>
+      <select id="mode">
+        <option value="smoke">Prova breve (12 casi)</option>
+        <option value="full">Benchmark completo</option>
+      </select>
+      <label id="confirm-label" hidden><input type="checkbox" id="confirm">
+        Confermo il run completo su CPU. Per il test finale il protocollo è già fissato.
+      </label>
+    </fieldset>
+    <button id="start" type="button">Avvia benchmark</button>
+    <button id="stop" type="button" disabled>Interrompi</button>
+    <p id="status" role="status">Pronto.</p>
+    <progress id="progress" value="0" max="1" aria-label="Casi registrati"></progress>
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading">Risultati</h2>
+      <p id="counts">In attesa della prima prova.</p>
+      <button id="jsonl" type="button" disabled>JSONL</button>
+      <button id="csv" type="button" disabled>CSV</button>
+      <button id="summary" type="button" disabled>Riepilogo</button>
+      <button id="manifest" type="button" disabled>Manifest</button>
+    </section>
+  </main>
+  <script type="module" src="./benchmark/browser.mjs"></script>
+</body>
+</html>

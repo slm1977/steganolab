@@ -14,7 +14,7 @@ const tokens = new Map([
 ]);
 const call = '<start_function_call>call:showBitPlane{channel:<escape>G<escape>,bit:0}<end_function_call><start_function_response>';
 
-export async function pipeline(task, name, { device, dtype, progress_callback }) {
+export async function pipeline(task, name, { device, dtype, revision, progress_callback }) {
   if (task !== 'text-generation' || device !== 'wasm' || dtype !== 'q4') throw Error('Pipeline CPU attesa');
   const url = `https://huggingface.co/${name}/resolve/main/onnx/model_q4.onnx`;
   const cache = await caches.open('transformers-cache');
@@ -59,6 +59,7 @@ export async function pipeline(task, name, { device, dtype, progress_callback })
       if (prompt.includes('Errore simulato')) throw Error('Errore simulato nel modello');
       streamer.token_callback_function([48n]);
       if (prompt.includes('Interruzione simulata')) await new Promise(() => {});
+      if (revision) await new Promise(resolve => setTimeout(resolve, 50));
       return { data: BigInt64Array.of(...input_ids.data, 48n, 6639n, 52n, 49n, 50n) };
     },
   };
