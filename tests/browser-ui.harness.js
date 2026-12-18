@@ -324,6 +324,35 @@
     assert($('crypto-tokens').children.length<=80,'finestra limitata');
   });
 
+  await scenario('Banco di estrazione: decodifica e risultato fissi sopra il dettaglio bit', async () => {
+    const details = $('bytepanel'), summary = details.querySelector('summary');
+    assert(!details.open, 'dettaglio inizialmente chiuso');
+    click('extract'); click('decode');
+    equal($('decoded').textContent, 'CIAO', 'decodifica con dettaglio chiuso');
+    includes($('bitsummary').textContent, '32 bit raccolti · 4 byte completi', 'riepilogo visibile');
+    const bits = $('bits').textContent;
+    const top = element => element.getBoundingClientRect().top + w.scrollY;
+    for (const width of [1200, 375]) {
+      frame.style.width = width + 'px';
+      await wait(() => w.innerWidth === width, 'resize banco di estrazione');
+      const decodeTop = top($('decode')), referenceTop = top($('asciinear')), resultTop = top($('decoded'));
+      assert(top($('bitsummary')) < decodeTop && top(details) > resultTop, 'ordine dei controlli');
+      summary.click();
+      assert(details.open, 'dettaglio espanso');
+      equal($('bits').textContent, bits, 'sequenza conservata');
+      equal($('decoded').textContent, 'CIAO', 'risultato conservato');
+      assert(Math.abs(top($('decode')) - decodeTop) < 1, 'pulsante decodifica fermo');
+      assert(Math.abs(top($('asciinear')) - referenceTop) < 1, 'pulsante consulta fermo');
+      assert(Math.abs(top($('decoded')) - resultTop) < 1, 'risultato fermo');
+      assert(d.documentElement.scrollWidth <= w.innerWidth, 'nessun overflow con dettaglio espanso');
+      summary.click();
+      assert(!details.open, 'dettaglio richiuso');
+    }
+    click('undo'); includes($('bitsummary').textContent, '31 bit raccolti', 'annulla ultimo bit');
+    click('clear'); includes($('bitsummary').textContent, '0 bit raccolti', 'svuota raccolta');
+    equal($('decoded').textContent, '', 'risultato azzerato');
+  });
+
   await scenario('Cambio missione, guida guidata e reset manuale', async () => {
     click('nextstep'); includes($('guide').textContent, '2 / 6', 'passo'); $('notes').value = 'nota'; click('extract');
     set('mission', 3, 'change'); click('load'); equal($('canvas').width, 64, 'missione figura'); includes($('guide').textContent, '1 / 6', 'reset passo'); equal($('notes').value, '', 'reset note'); includes($('bitsummary').textContent, '0 bit', 'reset bit');

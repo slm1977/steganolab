@@ -1,5 +1,8 @@
 # Changelog
 
+## In sviluppo
+- Riordinato il banco di estrazione: riepilogo sempre visibile, comandi di decodifica e risultato sopra il dettaglio espandibile dei bit.
+
 ## 1.0.0 — Laboratorio di crittografia
 - Navigazione primaria tra i laboratori con stato di sessione conservato.
 - Cifrario di Cesare generalizzato a cinque preset e alfabeti ordinati personalizzati, chiavi intere con segno, risultato live, copia e inversione.
