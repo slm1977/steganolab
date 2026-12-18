@@ -1,6 +1,6 @@
-# Guida didattica — SteganoLab 0.5.0
+# Guida didattica — SteganoLab 1.0.0
 
-Destinatari: liceo, anche senza programmazione. Durata indicativa: 60–90 minuti. Le missioni sono sintetiche e pubbliche, non prove protette. Non usare dati personali o riservati: la steganografia non cifra né autentica.
+Destinatari: liceo, anche senza programmazione. Durata indicativa: 60–90 minuti. Le missioni sono sintetiche e pubbliche, non prove protette. Non usare dati personali o riservati: il protocollo LSB di SteganoLab è privo di cifratura e autenticazione.
 
 ## Preparazione del docente
 
@@ -41,7 +41,7 @@ Il tutor complementare può usare [le istruzioni dedicate](../agent/STEGANOLAB_A
 Coordinate X,Y intere, origine (0,0). Scansione per righe: indice y*w+x; per colonne: x*h+y. Capacità residua (w*h-indice)*numero canali. Encoder ed estrazione automatica usano lo stesso offset; raccolta manuale libera. Nessuna intestazione aggiunta. Le immagini binarie e le missioni esistenti restano invariate.
 
 ## Galleria di immagini di esempio (v0.5.3)
-Nella scheda Steganografare scegliere una delle sei PNG statiche RGB/RGBA da 320 × 200 pixel oppure caricare un file dal PC. Le miniature caricano la copertura; Scarica PNG salva il file originale. Usare le immagini RGBA per esplorare il canale alfa.
+Nella scheda Steganografare scegliere una delle otto PNG statiche RGB/RGBA, sei da 320 × 200 pixel e due di dimensioni maggiori oppure caricare un file dal PC. Le miniature caricano la copertura; Scarica PNG salva il file originale. Usare le immagini RGBA per esplorare il canale alfa.
 
 
 L’Esploratore UTF-8 converte il testo in punti di codice Unicode e byte decimali, binari ed esadecimali, mostrando il totale di byte e bit. La tabella di riferimento comprende ASCII (0–127, un byte) e alcuni caratteri non ASCII. Un carattere visivo può comprendere più punti di codice.
@@ -66,3 +66,15 @@ Il campo Messaggio è multilinea. Il contatore mostra capacità, byte UTF-8 util
 
 
 Banco di analisi 0.7.0: Confronto immagini mostra originale e sospetta; Confronto piani di bit mostra lo stesso piano in entrambe; Mappa dei pixel alterati mostra in bianco i pixel con almeno un valore cambiato; Mappa dei bit alterati (XOR) mostra in bianco solo i bit cambiati nel piano selezionato. Nero significa invariato nelle mappe, zero nei piani. La matrice collassabile conta le alterazioni per canale e bit e apre il piano XOR selezionato. Senza coppia confrontabile si usa una vista singola; con formati diversi il confronto usa solo RGB. I parametri di estrazione restano indipendenti.
+
+
+## Crittografia — cifrario di Cesare
+
+Dal menu dei laboratori selezionare Crittografia. Il banco è utilizzabile anche senza PNG. Durata consigliata per le microattività: 20–30 minuti. Obiettivi: distinguere algoritmo, alfabeto ordinato, chiave, testo in chiaro e testo cifrato; spiegare il ritorno ciclico con il modulo; interpretare la differenza tra codice Unicode, posizione e byte UTF-8.
+
+1. Mostrare l’esempio iniziale CIAO MONDO con alfabeto A–Z e chiave 3. Seguire C → F e X → A nel disco. Chiedere di motivare l’indice 0 risultante da (23 + 3) mod 26. Usare il risultato come ingresso e invertire modalità, osservando il round trip. Confrontare 3, 29, −23 e 0.
+2. **Individuare una chiave da una coppia nota.** Fornire X → B con A–Z. Invitare gli alunni a ruotare il disco o usare la tabella per trovare k e spiegare il calcolo modulo N. Verificare anche la direzione opposta decifrando B con la stessa chiave. Chiedere quali chiavi digitate risultano equivalenti e perché.
+3. **Cambiare l’ordine dell’alfabeto.** Usare ABC, testo CAB e k = 1. Registrare il risultato; invertire l’alfabeto e ripetere con la stessa chiave. Chiedere di confrontare le posizioni e spiegare perché la trasformazione cambia. Verificare con lo stesso ordine in decifratura. Provare poi AÈ😀 o AB con spazio reale nell’alfabeto, osservando i byte UTF-8 nel dettaglio.
+4. Confrontare le politiche dei caratteri estranei su un testo misto di minuscole, spazi e punteggiatura. Far motivare la perdita di informazione con Scarta o con la conversione in maiuscolo.
+
+Valutare la capacità di calcolare gli indici, distinguere il segno della decifratura, leggere la tabella e giustificare la reversibilità. Discutere il ruolo differente della crittografia e della steganografia. Cesare è un algoritmo storico a sole N chiavi effettive e non offre sicurezza moderna. Usare esclusivamente messaggi sintetici; il tutor IA separato conosce soltanto le osservazioni che lo studente gli comunica.

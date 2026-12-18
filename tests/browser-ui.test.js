@@ -28,6 +28,7 @@ const server = http.createServer((req, res) => {
         const failed = result.tests.filter(test => !test.ok).length;
         console.log(`\n${result.tests.length - failed}/${result.tests.length} test superati; ${failed} falliti. Browser: ${result.browser}`);
         if (result.requests) console.log('Risorse relative caricate: ' + result.requests.join(', '));
+        if (result.metrics) console.log('Misure: ' + JSON.stringify(result.metrics));
         finish(failed ? 1 : 0);
       } catch (e) { console.error('Risultato non valido:', e); finish(1); }
     });

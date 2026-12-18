@@ -6,7 +6,12 @@ let original = null, suspect = null, mask = null, bits = '', selected = [0, 0];
 let bitSources = [];
 let mode = 'mission', step = 0, autoFit = true, zoom = 1, planeBuffer = null;
 const generation = {original: 0, suspect: 0, mask: 0};
-const tabs = [$('tab-analysis'), $('tab-encoder')], panels = [$('analysis'), $('encoder')];
+const tabs = { analysis: $('tab-analysis'), encoder: $('tab-encoder') };
+const panels = { analysis: $('analysis'), encoder: $('encoder') };
+const labButtons = { steganography: $('lab-steganography'), cryptography: $('lab-cryptography') };
+const cryptoPanel = $('cryptography');
+let activeLab = 'steganography', activeTab = 'analysis';
+let analysisScroll = null;
 const say = text => { $('status').textContent = text; $('encstatus').textContent = text; };
 const comparable = () => !!(original && suspect && original.width === suspect.width && original.height === suspect.height);
 const current = () => !comparable() && $('analysisSource').value === 'original' && original ? original : suspect || original;
@@ -138,7 +143,7 @@ function updateControls() {
   refreshGeneration(); $('extract').disabled=!suspect||!n; $('extoffpick').disabled=!suspect; $('encoffpick').disabled=!original; markOffset();
 }
 function fitZoom() {
-  const items = (comparable()?[original,suspect]:[current()]).filter(Boolean); if (!items.length || panels[0].hidden) return;
+  const items = (comparable()?[original,suspect]:[current()]).filter(Boolean); if (!items.length || panels.analysis.hidden) return;
   const widths = [...document.querySelectorAll('#analysiscomparison > div:not([hidden]) .viewport')].map(e => e.clientWidth).filter(n => n > 0); if (!widths.length) return;
   zoom = Math.min(24, Math.min(...widths) / Math.max(...items.map(i => i.width)), Math.min(...[...document.querySelectorAll('.viewport')].map(e=>e.clientHeight).filter(n=>n>0)) / Math.max(...items.map(i => i.height))); $('zoom').value = String(Math.log(zoom));
 }
@@ -157,6 +162,7 @@ $('view').onchange=render;
 $('analysisSource').onchange=render;
 for(const c of [canvas,reference]){c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)*c.width/r.width),y=Math.floor((e.clientY-r.top)*c.height/r.height);$('analysiscoords').textContent=x>=0&&y>=0&&x<c.width&&y<c.height?'X: '+x+' · Y: '+y:'X: — · Y: —';});c.addEventListener('pointerleave',()=>{$('analysiscoords').textContent='X: — · Y: —';});}
 function render() {
+  if (activeLab !== 'steganography') return;
   updateControls(); if (autoFit) fitZoom(); $('zoomvalue').textContent = (zoom * 100).toLocaleString('it-IT', {maximumFractionDigits: zoom < 0.01 ? 4 : 1}) + '%';
   const view = $('view').value, base = current(), paired = comparable();
   document.querySelectorAll('.plane-control').forEach(e=>e.hidden=!['plane','xor'].includes(view));
@@ -218,7 +224,7 @@ for (const id of ['view', 'channel', 'bit', 'grid', 'encorder', 'order', 'messag
 for(const p of ['encoff','extoff']){for(const axis of ['x','y'])$(p+axis).oninput=()=>{updateControls();mark();};$(p+'reset').onclick=()=>setOffset(p,0,0);$(p+'pick').onclick=()=>setOffset(p,...selected);}
 for(const id of ['scan','encscan'])$(id).oninput=()=>{updateControls();mark();};
 $('coverpreview').onclick=e=>{if(!original)return;const r=e.currentTarget.getBoundingClientRect();if(!r.width||!r.height)return;selected=[Math.min(original.width-1,Math.max(0,Math.floor((e.clientX-r.left)*original.width/r.width))),Math.min(original.height-1,Math.max(0,Math.floor((e.clientY-r.top)*original.height/r.height)))];setOffset('encoff',...selected);};
-$('zoom').oninput = () => { autoFit = false; zoom = Math.exp(Number($('zoom').value)); render(); }; $('fit').onclick = () => { autoFit = true; render(); }; window.addEventListener('resize', () => { if (autoFit) render(); });
+$('zoom').oninput = () => { autoFit = false; zoom = Math.exp(Number($('zoom').value)); render(); }; $('fit').onclick = () => { autoFit = true; render(); }; window.addEventListener('resize', () => { if (activeLab === 'steganography' && autoFit) render(); });
 
 const panSuppressed = new WeakSet();
 const panCanvases = [canvas, reference];
@@ -280,8 +286,54 @@ $('load').onclick = () => {
   } else { const entry = m === 5 ? ['TRAC', 'RG', 'row', 2, 'Le tracce digitali: individua canali e bit alterati con XOR, poi ricostruisci 4 caratteri.'] : m === 6 ? ['LUCE', 'A', 'row', 0, 'Il segreto della trasparenza: individua le alterazioni e ricostruisci 4 caratteri UTF-8 (32 bit).'] : cases[m]; result = C.encode(d, w, h, entry[1], entry[2], entry[3], entry[0], alpha); brief = entry[4]; }
   suspect = artifact(result, w, h, alpha, 'Sospetta sintetica'); for(const p of ['encoff','extoff']){$(p+'x').value=0;$(p+'y').value=0;} reset(); $('brief').textContent = brief + ' Reperto sintetico.'; state('original', describe(original)); state('suspect', describe(suspect)); state('cover', 'Immagine originale condivisa: ' + describe(original)); $('view').value = 'suspect'; $('count').value = 32; autoFit = true; say('Missione avviata'); render();
 };
-function switchTab(index) { tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; panels[i].hidden = i !== index; }); render(); }
-tabs.forEach((tab, i) => { tab.onclick = () => switchTab(i); tab.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const next = 1 - i; switchTab(next); tabs[next].focus(); } }; });
+function showLaboratory(lab, tab = activeTab) {
+  if (activeLab === 'steganography' && activeTab === 'analysis' && (lab !== activeLab || tab !== activeTab)) {
+    analysisScroll = {
+      original, suspect,
+      positions: [canvas, reference].map(c => {
+        const viewport = panViewport(c);
+        return [viewport.scrollLeft, viewport.scrollTop];
+      })
+    };
+  }
+  if (activeLab === 'cryptography' && lab !== activeLab) cryptoPanel.dispatchEvent(new Event('labhide'));
+  activeLab = lab;
+  activeTab = tab;
+  const stegano = lab === 'steganography';
+  for (const [name, button] of Object.entries(labButtons)) button.setAttribute('aria-pressed', String(lab === name));
+  $('stegano-tabs').hidden = !stegano;
+  cryptoPanel.hidden = stegano;
+  for (const [name, button] of Object.entries(tabs)) {
+    const active = name === activeTab;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    panels[name].hidden = !stegano || !active;
+  }
+  if (stegano) {
+    render();
+    if (activeTab === 'analysis' && analysisScroll) {
+      if (analysisScroll.original === original && analysisScroll.suspect === suspect) {
+        [canvas, reference].forEach((c, i) => {
+          const viewport = panViewport(c);
+          [viewport.scrollLeft, viewport.scrollTop] = analysisScroll.positions[i];
+        });
+      }
+      analysisScroll = null;
+    }
+  }
+}
+function switchTab(name) { showLaboratory('steganography', name); }
+for (const [name, button] of Object.entries(labButtons)) button.onclick = () => showLaboratory(name);
+for (const [name, tab] of Object.entries(tabs)) {
+  tab.onclick = () => switchTab(name);
+  tab.onkeydown = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = name === 'analysis' ? 'encoder' : 'analysis';
+    switchTab(next);
+    tabs[next].focus();
+  };
+}
 $('downloadcreated').onclick = async () => {
   if(!generatedPair || generatedPair.original!==original || generatedPair.result!==suspect) return;
   const item=generatedPair.result;
@@ -300,7 +352,7 @@ $('downloadcreated').onclick = async () => {
     downloadPng(item,name+'.png');
   }catch(e){say('Salvataggio non riuscito: '+e.message);}
 };
-$('analysecreated').onclick = () => { if (!generatedPair || generatedPair.original !== original || generatedPair.result !== suspect) { say('Genera prima un reperto'); return; } setMode('manual', true); switchTab(0); $('view').value = 'suspect'; render(); tabs[0].focus(); };
+$('analysecreated').onclick = () => { if (!generatedPair || generatedPair.original !== original || generatedPair.result !== suspect) { say('Genera prima un reperto'); return; } setMode('manual', true); switchTab('analysis'); $('view').value = 'suspect'; render(); tabs.analysis.focus(); };
 const controls = 'NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN EM SUB ESC FS GS RS US'.split(' '), ascii = $('ascii');
 const utfEncoder=new TextEncoder();
 function utfValues(ch){const cp=ch.codePointAt(0),bytes=Array.from(utfEncoder.encode(ch));return [cp<32?controls[cp]:cp===32?'SP (spazio)':cp===127?'DEL':ch,'U+'+cp.toString(16).toUpperCase().padStart(4,'0'),bytes.join(' '),bytes.map(b=>b.toString(2).padStart(8,'0')).join(' '),bytes.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ')];}

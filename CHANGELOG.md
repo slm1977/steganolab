@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — Laboratorio di crittografia
+- Navigazione primaria tra i laboratori con stato di sessione conservato.
+- Cifrario di Cesare generalizzato a cinque preset e alfabeti ordinati personalizzati, chiavi intere con segno, risultato live, copia e inversione.
+- Tabella di sostituzione, disco SVG trascinabile con snap, selettori da tastiera, traccia con modulo, Unicode e UTF-8.
+- Test del motore, scenari browser integrati e rivalidazione dei flussi PNG, maschere e playground.
+- Crittoanalisi, collegamento automatico LSB e nuovi algoritmi o tool IA sono attività future.
+
 ## 0.7.0
 - Quattro modalità di analisi, confronto dei piani originale/sospetta, mappe binarie e matrice interattiva delle alterazioni XOR. Vista singola senza coppia confrontabile e coordinate del puntatore.
 

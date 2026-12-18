@@ -1,8 +1,8 @@
-# SteganoLab 0.7.0
+# SteganoLab 1.0.0
 
 [Apri SteganoLab online](https://steganolab.netlify.app/) · [Guida](https://steganolab.netlify.app/guide.html) · [Documentazione IA](https://steganolab.netlify.app/ai-knowledge.html)
 
-Laboratorio didattico di steganografia per studenti, anche senza programmazione. È un'app statica HTML/CSS/JavaScript: apri [index.html](index.html) in un browser moderno. Elaborazione e file restano locali; non servono account, CDN o servizi esterni.
+Laboratorio didattico di steganografia, steganalisi e crittografia per studenti, anche senza programmazione. È un'app statica HTML/CSS/JavaScript: apri [index.html](index.html) in un browser moderno. Elaborazione e file restano locali; non servono account, CDN o servizi esterni.
 
 In alternativa, dalla cartella del progetto avvia un server statico locale (necessario per caricare la galleria di esempio), per esempio con Python 3:
 
@@ -16,9 +16,20 @@ Apri <http://127.0.0.1:8000/> e interrompi il server con Ctrl+C. Non esporre il 
 
 1. In **Steganalizzare**, avvia una missione sintetica oppure scegli **Caricamento manuale** e carica originale e/o sospetta. Per confrontare e usare XOR servono entrambe, delle stesse dimensioni.
 2. Confronta le immagini, osserva Differenze e piani di bit, clicca un pixel e usa le frecce. Raccogli i bit della sospetta anche quando non sono cambiati, manualmente o con l'estrazione automatica; decodifica e annota osservazioni e ipotesi nella relazione.
-3. In **Steganografare** usa l'originale corrente, scegli una delle sei PNG di esempio oppure carica una copertura dal PC. Scegli canali, bit e scansione, inserisci un testo UTF-8 e genera la PNG; per una figura usa l’editor delle maschere di bit. Ricarica il risultato per controllarlo. I controlli di visualizzazione, estrazione ed encoder sono indipendenti.
+3. In **Steganografare** usa l'originale corrente, scegli una delle otto PNG di esempio oppure carica una copertura dal PC. Scegli canali, bit e scansione, inserisci un testo UTF-8 e genera la PNG; per una figura usa l’editor delle maschere di bit. Ricarica il risultato per controllarlo. I controlli di visualizzazione, estrazione ed encoder sono indipendenti.
 
 La raccolta è limitata a 65.536 bit; la schermata ne mostra in anteprima i primi 512. La esploratore UTF-8 e l'esploratore RGBA aiutano a interpretare valori e bit; l'esploratore è una simulazione e non modifica il reperto.
+
+## Crittografia — Cifrario di Cesare
+
+All’avvio è visibile **Steganografia → Steganalizzare**. Premi **Crittografia** per aprire il banco di Cesare, anche senza immagini. Tornando a Steganografia ritrovi la sottoscheda e il lavoro della sessione.
+
+- L'esempio iniziale cifra `CIAO MONDO` in `FLDR PRQGR` con A–Z e chiave 3. **Usa risultato come ingresso e inverti modalità** permette di verificare la decifratura.
+- Scegli un alfabeto latino, italiano, numerico, binario o alfanumerico, oppure componi una sequenza ordinata di 2–256 punti di codice distinti. Maiuscole/minuscole, ordine e spazi sono significativi. Inverti e Mescola permettono di esplorare l'effetto dell'ordine.
+- La chiave decimale è un intero con segno rappresentabile esattamente da JavaScript (da −9.007.199.254.740.991 a 9.007.199.254.740.991). Gli spazi esterni sono ignorati. Slider e disco modificano la chiave effettiva modulo N; i pulsanti −1/+1 modificano quella digitata nei limiti dell'intervallo.
+- Il risultato si aggiorna automaticamente, con caratteri estranei conservati per impostazione iniziale. La politica Scarta e la conversione esplicita in maiuscolo possono perdere informazione.
+- Trascina l'anello interno del disco o modifica la chiave con i controlli accessibili da tastiera. La tabella e l'esplorazione mostrano coppie, indici, modulo, codici Unicode e byte UTF-8. Con più di 36 simboli il disco usa tacche e la tabella mostra tutti i dettagli.
+- Il banco accetta fino a 16.384 punti di codice per messaggio ed elabora i dati localmente, in memoria nella sessione, senza persistenza. Cesare è un cifrario storico a sostituzione, inadatto a comunicazioni riservate. Le due attività didattiche sono indipendenti.
 
 ## Formati e limiti
 
@@ -34,7 +45,7 @@ Il testo è UTF-8, senza intestazione o terminatore: conserva lunghezza in bit e
 
 La maschera monocromatica usa un bit per pixel: la somma dei suoi RGB grezzi ≥ 384 vale 1, altrimenti 0. **L'alfa della maschera è ignorato**, anche per pixel completamente trasparenti; il canale di destinazione A è disponibile solo con copertura RGBA.
 
-Le missioni sono esercizi sintetici pubblici: la steganografia non cifra né autentica. Non usare messaggi personali o riservati. Il tutor opzionale non è collegato alla UI e non vede eventi, pixel o file: bisogna descrivergli le osservazioni.
+Le missioni sono esercizi sintetici pubblici. Il protocollo LSB di SteganoLab è privo di cifratura e autenticazione. Non usare messaggi personali o riservati. Il tutor opzionale non è collegato alla UI e non vede eventi, pixel o file: bisogna descrivergli le osservazioni.
 
 ## Documentazione
 
@@ -58,13 +69,14 @@ Dalla cartella del progetto, con Node.js:
 
 ```sh
 node tests/core.test.js
+node tests/crypto-core.test.js
 node tests/png-codec.test.js
 node tests/functiongemma.test.mjs
 node tests/browser-ui.test.js
 node tests/fixtures/browser-smoke.js
 ```
 
-Il test codec richiede anche ImageMagick `convert` nel PATH e le fixture PNG in [tests/fixtures](tests/fixtures); confronta l'output con un decoder indipendente. Il test UI richiede Google Chrome nel PATH; per Chromium o un altro percorso compatibile usa, ad esempio, `BROWSER=/usr/bin/chromium node tests/browser-ui.test.js`. Avvia un server loopback e un profilo temporanei, con scenari automatizzati nel browser. Lo smoke test richiede Firefox nel PATH e verifica il solo codec, non l'interfaccia. Nessuno richiede pacchetti npm.
+Il test codec richiede anche ImageMagick `convert` nel PATH e le fixture PNG in [tests/fixtures](tests/fixtures); confronta l'output con un decoder indipendente. Il test UI richiede Google Chrome nel PATH; per Chromium o un altro percorso compatibile usa, ad esempio, `BROWSER=/usr/bin/chromium node tests/browser-ui.test.js`. Avvia un server loopback e un profilo temporanei, con scenari automatizzati nel browser. Lo smoke test richiede Firefox nel PATH e verifica il codec. I test di Cesare verificano i vettori della specifica, le proprietà del motore, la navigazione, il mapping, la geometria del disco e le prestazioni nel browser. Nessuno richiede pacchetti npm.
 
 I test automatici non sostituiscono la verifica manuale nel browser: carica RGB e RGBA, ispeziona anche pixel trasparenti, genera e scarica un reperto, ricaricalo e controlla i valori; prova anche esportazione dei piani, navigazione e visualizzazione.
 

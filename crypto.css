@@ -1,0 +1,206 @@
+/* Navigazione primaria e banco di crittografia. */
+.lab-navigation button[aria-pressed="true"] {
+  background: #245a62;
+  border-bottom: 3px solid #8ee5da;
+  font-weight: 600;
+}
+.lab-navigation button { min-height: 44px; }
+.lab-subtabs { justify-content: flex-start; margin-top: .5rem; }
+#cryptography {
+  display: grid;
+  max-width: 1200px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+#cryptography h2 { margin: 0; font-size: 1.5rem; }
+#cryptography h3 { margin: 0 0 .65rem; color: #8ee5da; font-size: 1.12rem; }
+#cryptography label { margin: 0; }
+#cryptography section { grid-row: auto; min-width: 0; padding: 1rem; }
+#cryptography button { min-height: 44px; margin: 0; overflow-wrap: anywhere; }
+#cryptography :is(textarea, select, input, button):focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+#cryptography .crypto-heading, #cryptography .crypto-actions, #cryptography .crypto-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+#cryptography .crypto-heading { justify-content: space-between; margin-bottom: .75rem; }
+#cryptography .crypto-heading h3 { margin: 0; }
+#cryptography .crypto-alphabet-controls, #cryptography .crypto-key-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: end;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+#cryptography .crypto-key-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+#cryptography .crypto-stepper { display: flex; gap: .35rem; align-items: stretch; margin-top: .3rem; }
+#cryptography #crypto-key { min-width: 0; width: 100%; font-variant-numeric: tabular-nums; }
+#cryptography #crypto-size, #cryptography #crypto-effective {
+  color: #8ee5da;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  padding: .5rem 0;
+}
+#cryptography textarea { display: block; min-width: 0; width: 100%; resize: vertical; font: 1rem/1.5 monospace; }
+#cryptography #crypto-alphabet { min-height: 3rem; }
+#cryptography .crypto-options { align-items: end; margin-top: .75rem; }
+#cryptography fieldset { border: 1px solid #63798a; border-radius: 6px; min-width: 0; padding: .5rem; }
+#cryptography fieldset label { display: inline-flex; flex-direction: row; align-items: center; min-height: 44px; padding: 0 .5rem; }
+#cryptography .crypto-hint, #cryptography .crypto-error { font-size: .9rem; margin: .55rem 0; overflow-wrap: anywhere; }
+#cryptography .crypto-hint { color: #b7c9d7; }
+#cryptography .crypto-error { color: #ffb3a7; }
+#cryptography .crypto-error:empty, #crypto-action-status:empty { margin: 0; }
+#cryptography [aria-invalid="true"] { border-color: #ffb3a7; }
+#cryptography .crypto-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+#cryptography .crypto-editors label { display: block; font-size: 1.1rem; font-weight: 600; margin-bottom: .5rem; }
+#crypto-input-label { color: #8ee5da; }
+#crypto-output-label { color: #ffd166; }
+#crypto-output { border-color: #c3a158; }
+#crypto-input-count, #crypto-summary { display: block; font-variant-numeric: tabular-nums; margin: .5rem 0; }
+#crypto-action-status { color: #ffd166; overflow-wrap: anywhere; }
+#cryptography .crypto-table-scroll { overflow-x: auto; max-width: 100%; padding: 3px; }
+#cryptography .crypto-table-scroll:focus-visible { outline: 2px solid #ffd166; }
+#crypto-map { width: max-content; min-width: 100%; }
+#crypto-map caption { text-align: left; color: #b7c9d7; padding: .35rem 0; }
+#crypto-map :is(th,td) { text-align: center; padding: .25rem; }
+#crypto-map th[scope="row"] { position: sticky; left: 0; background: #1b2937; z-index: 1; text-align: left; }
+#crypto-map button { min-width: 44px; font-size: 1rem; font-family: monospace; }
+#crypto-map tbody tr:first-child button { color: #8ee5da; }
+#crypto-map tbody tr:last-child button { color: #ffd166; }
+#crypto-map button[aria-pressed="true"], #cryptography .crypto-token[aria-pressed="true"] {
+  outline: 2px solid #ffd166;
+  outline-offset: -2px;
+  font-weight: bold;
+  background: #3b4e56;
+}
+@media (max-width: 800px) {
+  #cryptography .crypto-columns, #cryptography .crypto-alphabet-controls, #cryptography .crypto-key-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #cryptography #crypto-size, #cryptography #crypto-effective { padding: 0; }
+}
+@media (max-width: 480px) {
+  #cryptography { padding: .65rem; gap: .65rem; }
+  #cryptography section { padding: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cryptography *, .lab-navigation button { transition: none !important; }
+}
+
+#cryptography .crypto-disk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  font-size: .9rem;
+  margin: .35rem 0;
+}
+#cryptography .crypto-disk-legend span:first-child { color: #8ee5da; }
+#cryptography .crypto-disk-legend span:last-child { color: #ffd166; }
+#crypto-disk {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+}
+#crypto-disk text { font-family: monospace; pointer-events: none; unicode-bidi: isolate; }
+#crypto-disk-outer { color: #8ee5da; cursor: pointer; }
+#crypto-disk-inner { color: #ffd166; cursor: grab; }
+#crypto-disk-inner:active { cursor: grabbing; }
+#crypto-disk-outer .crypto-ring-base { stroke: #214750; }
+#crypto-disk-inner .crypto-ring-base { stroke: #51432b; }
+#crypto-disk .crypto-sector-tick { stroke: #8b9ca8; stroke-width: 1; pointer-events: none; }
+#crypto-disk .crypto-sector-text { fill: currentColor; }
+#crypto-disk .crypto-sector-marker { fill: transparent; stroke: transparent; pointer-events: none; }
+#crypto-disk [data-selected="true"] .crypto-sector-marker {
+  fill: #101923;
+  stroke: #ffd166;
+  stroke-width: 2;
+}
+#crypto-disk [data-selected="true"] .crypto-sector-text { font-weight: bold; fill: #fff; }
+#crypto-disk .crypto-disk-center { fill: #101923; stroke: #63798a; stroke-width: 1.5; pointer-events: none; }
+#crypto-disk .crypto-disk-center-key { font-weight: bold; font-size: 26px; fill: #ffd166; }
+#crypto-disk-mode { fill: #b7c9d7; font-size: 16px; }
+#crypto-disk-pair { fill: #e6eef6; font-size: 17px; }
+#crypto-disk-ray { stroke: #ffd166; stroke-width: 1.5; stroke-dasharray: 4 5; pointer-events: none; opacity: .8; }
+#crypto-disk-motion { color: #ffd166; }
+#crypto-disk-select { min-width: 0; max-width: 100%; }
+#crypto-disk-view .crypto-actions { align-items: end; justify-content: center; }
+
+#cryptography .crypto-exploration { align-items: start; }
+#cryptography .crypto-trace-source { color: #b7c9d7; font-weight: 600; overflow-wrap: anywhere; }
+#cryptography .crypto-trace-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  gap: .5rem;
+}
+#cryptography .crypto-trace-pair > div {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  padding: .65rem;
+  min-width: 0;
+  background: #101923;
+  border: 1px solid #63798a;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+#cryptography .crypto-trace-pair strong { font: bold 1.65rem monospace; color: #8ee5da; }
+#cryptography .crypto-trace-pair > div:last-child strong { color: #ffd166; }
+#cryptography .crypto-trace-pair > div span:last-child { font-size: .82rem; color: #b7c9d7; }
+#cryptography .crypto-trace-indices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+#cryptography .crypto-trace-indices dt { font-size: .9rem; color: #b7c9d7; }
+#cryptography .crypto-trace-indices dd { font: bold 1.1rem monospace; margin: .25rem 0 0; }
+#cryptography .crypto-formula {
+  background: #101923;
+  border-left: 3px solid #8ee5da;
+  padding: .65rem;
+  font: bold 1.1rem/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+#cryptography .crypto-position-controls { align-items: end; margin: 1rem 0 .5rem; }
+#cryptography #crypto-position { width: 100%; max-width: 12rem; }
+#cryptography .crypto-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 3px;
+  position: relative;
+}
+#cryptography .crypto-token {
+  font: .9rem monospace;
+  min-width: 44px;
+  max-width: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .2rem;
+  padding: .3rem;
+}
+#cryptography .crypto-token small { font-size: .7rem; color: #b7c9d7; }
+#cryptography #crypto-explanation summary { font-weight: 600; }
+
+#cryptography button[aria-pressed="true"]:focus-visible {
+  outline: 3px dashed #fff;
+  outline-offset: -3px;
+}
+
+#cryptography .crypto-stepper button { flex: 0 0 44px; min-width: 44px; white-space: nowrap; }
+#cryptography input[type="range"], #cryptography input[type="radio"] { accent-color: #8ee5da; }
+@media (min-width: 1000px) and (pointer: fine), (min-width: 1000px) and (pointer: none) {
+  #crypto-map :is(th,td) { padding: .2rem .12rem; }
+  #cryptography #crypto-map button { min-width: 32px; padding: .15rem .22rem; }
+}
+#cryptography select, #cryptography input:not([type="radio"]) { min-height: 44px; }
+#cryptography button, .lab-navigation button { border-color: #8194a2; }

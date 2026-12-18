@@ -1,7 +1,7 @@
 'use strict';
 // Eseguito dal browser nello stesso origin della UI; solo fixture sintetiche.
 (async () => {
-  const tests = [], frame = document.getElementById('app');
+  const tests = [], metrics = {}, frame = document.getElementById('app');
   let w, d, $;
   const assert = (condition, message) => { if (!condition) throw Error(message); };
   const equal = (actual, expected, message) => assert(actual === expected, `${message}: atteso ${JSON.stringify(expected)}, ottenuto ${JSON.stringify(actual)}`);
@@ -41,6 +41,26 @@
     const item = w.__downloads[index]; assert(item, 'download non intercettato'); equal(item.name, name, 'nome download'); assert(item.blob instanceof w.Blob, 'Blob mancante'); equal(item.blob.type, 'image/png', 'MIME PNG');
     return {image: w.PngCodec.decode(await item.blob.arrayBuffer()), blob: item.blob};
   }
+  async function generateAndDownload() {
+    const count = w.__downloads.length;
+    assert(!$('encode').disabled, 'generazione disponibile');
+    click('encode');
+    assert(!$('resultpreview').hidden && !$('downloadcreated').disabled, 'anteprima generata');
+    equal(w.__downloads.length, count, 'nessun download automatico');
+    // Simula la scelta del nome nel fallback del browser, mantenendo il vero export PNG.
+    w.showSaveFilePicker = undefined; w.prompt = () => 'reperto.png';
+    click('downloadcreated');
+    await wait(() => w.__downloads.length === count + 1, 'download reperto');
+  }
+  function selectMaskPlane(key) { d.querySelector('button[data-maskplane="'+key+'"]').click(); }
+  function toggleMaskPixel(x, y) {
+    const canvas = $('maskeditor'), rect = canvas.getBoundingClientRect();
+    // Eventi sintetici: il browser non possiede un puntatore fisico da catturare.
+    canvas.setPointerCapture = () => {};
+    const options = {bubbles:true, pointerId:1, button:0, clientX:rect.left+(x+.5)*rect.width/canvas.width, clientY:rect.top+(y+.5)*rect.height/canvas.height};
+    canvas.dispatchEvent(new w.PointerEvent('pointerdown', options));
+    canvas.dispatchEvent(new w.PointerEvent('pointerup', options));
+  }
   async function scenario(name, fn, width, page) {
     try { await fresh(width, page); await fn(); await new Promise(resolve => setTimeout(resolve, 30)); equal(w.__uiErrors.join(' | '), '', 'errori console / eccezioni UI'); tests.push({name, ok: true}); }
     catch (e) { tests.push({name, ok: false, error: String(e.message || e)}); }
@@ -48,18 +68,265 @@
 
   await scenario('Avvio, missione iniziale e risorse relative', async () => {
     equal($('status').textContent, 'Missione avviata', 'stato iniziale'); equal($('canvas').width, 32, 'larghezza missione');
-    assert(!$('analysis').hidden && $('encoder').hidden, 'scheda iniziale'); includes($('brief').textContent, 'Sella', 'descrizione');
+    assert(!$('analysis').hidden && $('encoder').hidden, 'scheda iniziale');
+    includes(d.title, 'crittografia', 'titolo laboratorio');
+    equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent).softwareVersion, '1.0.0', 'versione JSON-LD'); includes($('brief').textContent, 'Sella', 'descrizione');
     const links = [...d.querySelectorAll('script[src],link[rel=stylesheet]')].filter(el => !el.getAttribute('src')?.startsWith('/hook'));
     assert(links.length >= 5, 'risorse mancanti');
     for (const el of links) { const raw = el.getAttribute('src') || el.getAttribute('href'); assert(!/^(\/|[a-z]+:)/i.test(raw), 'URL non relativo: ' + raw); }
     const loaded = w.performance.getEntriesByType('resource').map(e => new URL(e.name).pathname);
-    for (const path of ['/deploy/style.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js']) assert(loaded.includes(path), 'risorsa non caricata: ' + path);
+    for (const path of ['/deploy/style.css', '/deploy/crypto.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js', '/deploy/crypto-core.js', '/deploy/crypto-ui.js']) assert(loaded.includes(path), 'risorsa non caricata: ' + path);
     for (const entry of w.performance.getEntriesByType('resource')) equal(new URL(entry.name).origin, location.origin, 'risorsa esterna');
+  });
+
+  await scenario('Navigazione laboratori, stato LSB e focus', async () => {
+    const before = w.eval('({original, suspect})');
+    click('nextstep'); $('notes').value = 'Osservazione sintetica'; click('extract'); click('decode');
+    set('x', 5); set('y', 3); set('zoom', Math.log(12));
+    const selected = $('pixel').textContent, gathered = $('bits').textContent, decoded = $('decoded').textContent;
+    const manualWidth = $('canvas').style.width;
+    click('lab-cryptography');
+    assert($('analysis').hidden && $('encoder').hidden && $('stegano-tabs').hidden && !$('cryptography').hidden, 'solo crittografia visibile');
+    equal($('lab-cryptography').getAttribute('aria-pressed'),'true','stato primaria');
+    frame.style.width = '375px'; await wait(() => w.innerWidth === 375, 'resize in crittografia');
+    click('openascii'); assert($('asciidialog').open, 'UTF-8 condiviso'); click('closeascii');
+    click('openrgb'); assert($('rgbdialog').open, 'RGBA condiviso'); click('closergb');
+    click('lab-steganography');
+    assert(!$('analysis').hidden && $('encoder').hidden && $('cryptography').hidden, 'ritorno analisi');
+    equal($('tab-analysis').getAttribute('aria-selected'), 'true', 'tab analisi selezionata');
+    equal($('tab-analysis').tabIndex, 0, 'tab accessibile');
+    equal($('canvas').style.width, manualWidth, 'zoom manuale');
+    equal($('pixel').textContent, selected, 'pixel selezionato');
+    equal($('notes').value, 'Osservazione sintetica', 'relazione');
+    equal($('bits').textContent, gathered, 'bit raccolti');
+    equal($('decoded').textContent, decoded, 'decodifica');
+    includes($('guide').textContent, '2 / 6', 'passo missione');
+    const after = w.eval('({original, suspect})');
+    assert(before.original === after.original && before.suspect === after.suspect, 'identità dei buffer conservata');
+    click('tab-encoder'); $('message').value = 'TEST';
+    click('lab-cryptography'); click('lab-steganography');
+    assert(!$('encoder').hidden && $('analysis').hidden, 'ultima sottoscheda conservata');
+    equal($('message').value, 'TEST', 'testo encoder');
+    $('tab-encoder').focus();
+    $('tab-encoder').dispatchEvent(new w.KeyboardEvent('keydown', {bubbles:true,key:'ArrowRight'}));
+    assert(!$('analysis').hidden && d.activeElement === $('tab-analysis'), 'freccia e focus sottoschede');
+    click('fit'); const fitWidth = parseFloat($('canvas').style.width);
+    click('lab-cryptography'); frame.style.width = '1200px'; await wait(() => w.innerWidth === 1200, 'resize desktop nascosto');
+    click('lab-steganography'); assert(parseFloat($('canvas').style.width) > fitWidth, 'autoFit al ritorno');
+  });
+
+  await scenario('Cesare: default, chiavi, preset e inversione', async () => {
+    mode('manual'); // nessun reperto disponibile
+    click('lab-cryptography');
+    equal($('crypto-input').value,'CIAO MONDO','ingresso default');
+    equal($('crypto-output').value,'FLDR PRQGR','uscita default');
+    equal($('crypto-map').tBodies[0].rows[1].cells[24].textContent,'A','X → A nella tabella');
+    set('crypto-key','29'); equal($('crypto-output').value,'FLDR PRQGR','chiave equivalente');
+    includes($('crypto-effective').textContent,'k = 3','chiave effettiva');
+    click('crypto-key-plus'); equal($('crypto-key').value,'30','stepper valore digitato');
+    set('crypto-slider',3); equal($('crypto-key').value,'3','slider normalizzato');
+    click('crypto-transfer'); equal($('crypto-input').value,'FLDR PRQGR','risultato trasferito');
+    equal($('crypto-output').value,'CIAO MONDO','round trip');
+    equal($('crypto-key').value,'3','chiave invariata');
+    const encrypt = d.querySelector('[name="crypto-operation"][value="encrypt"]');
+    encrypt.click(); equal($('crypto-input').value,'FLDR PRQGR','cambio modalità mantiene testo');
+    set('crypto-preset','binary','change'); equal($('crypto-input').value,'FLDR PRQGR','preset mantiene testo');
+    set('crypto-input','0101'); set('crypto-key',1); equal($('crypto-output').value,'1010','binario');
+    set('crypto-alphabet','CBA'); equal($('crypto-preset').value,'custom','personalizzato');
+    set('crypto-input','CAB'); equal($('crypto-output').value,'BCA','ordine arbitrario');
+    click('crypto-reverse'); equal($('crypto-alphabet').value,'ABC','inverti');
+    equal($('crypto-output').value,'ABC','nuovo ordine');
+    click('crypto-shuffle');
+    equal([...$('crypto-alphabet').value].sort().join(''),'ABC','permutazione Fisher–Yates');
+    click('lab-steganography'); click('lab-cryptography');
+    equal($('crypto-input').value,'CAB','persistenza Cesare per sessione');
+  });
+
+  await scenario('Cesare: Unicode, estranei, errori, recupero e copia', async () => {
+    click('lab-cryptography');
+    set('crypto-alphabet','AÈ😀'); set('crypto-key',1); set('crypto-input','AÈ😀 a\n');
+    equal($('crypto-output').value,'È😀A a\n','Unicode e whitespace');
+    includes($('crypto-summary').textContent,'3 mantenuti','contatore estranei');
+    set('crypto-policy','drop','change'); equal($('crypto-output').value,'È😀A','drop');
+    assert(!$('crypto-drop-warning').hidden,'avviso perdita');
+    w.confirm = () => false; click('crypto-transfer'); equal($('crypto-input').value,'AÈ😀 a\n','annulla inversione non reversibile');
+    w.confirm = () => true; click('crypto-transfer'); equal($('crypto-output').value,'AÈ😀','recupero sottosequenza');
+    set('crypto-alphabet','ABCA'); equal($('crypto-output').value,'','nessun output obsoleto');
+    includes($('crypto-alphabet-error').textContent,'indici 0 e 3','duplicato');
+    assert($('crypto-map-wrap').hidden && $('crypto-copy').disabled && $('crypto-transfer').disabled,'viste disabilitate');
+    set('crypto-alphabet','AB '); set('crypto-key','1e2'); equal($('crypto-key').getAttribute('aria-invalid'),'true','chiave non valida');
+    set('crypto-key','9007199254740991'); assert($('crypto-key-plus').disabled,'limite interi esatti');
+    set('crypto-key',1); set('crypto-policy','preserve','change'); set('crypto-input','A B');
+    equal($('crypto-output').value,' BA','spazio in alfabeto e decifratura');
+    set('crypto-input','😀'.repeat(16385)); assert($('crypto-input').value.length===32770,'input oltre soglia preservato');
+    equal($('crypto-output').value,'','errore limite'); assert($('crypto-input').getAttribute('aria-invalid')==='true','limite code point');
+    click('crypto-clear'); equal($('crypto-output').value,'','vuoto valido'); assert(!$('crypto-map-wrap').hidden,'mapping disponibile senza testo');
+    click('crypto-reset'); equal($('crypto-output').value,'FLDR PRQGR','reset');
+    let copied = '';
+    Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText: async text => {copied=text;}}});
+    click('crypto-copy'); await wait(() => $('crypto-action-status').textContent==='Risultato copiato.','copia riuscita'); equal(copied,'FLDR PRQGR','clipboard');
+    w.navigator.clipboard.writeText = async () => { throw Error('negata'); };
+    click('crypto-copy'); await wait(() => $('crypto-action-status').textContent.includes('manualmente'),'fallback copia');
+    equal($('crypto-output').selectionEnd,$('crypto-output').value.length,'output selezionato');
+    set('crypto-input','<b>a</b>'); assert(!$('crypto-output').querySelector('b'),'markup letterale');
+    w.confirm = () => false; click('crypto-example'); equal($('crypto-input').value,'<b>a</b>','conferma esempio');
+  }, 375);
+
+  await scenario('Cesare: geometria del disco, snap, attraversamento zero e annullamento', async () => {
+    click('lab-cryptography');
+    const disk = $('crypto-disk'), delta = 360/26;
+    function center(ring, index) {
+      const marker = $(ring).querySelector('[data-index="'+index+'"] .crypto-sector-marker');
+      const screen = new w.DOMPoint(Number(marker.getAttribute('cx')),Number(marker.getAttribute('cy'))).matrixTransform(marker.getScreenCTM());
+      return screen.matrixTransform(disk.getScreenCTM().inverse());
+    }
+    function aligned(input, output) {
+      const a = center('crypto-disk-outer',input), b = center('crypto-disk-inner',output);
+      const angle = p => Math.atan2(p.x-240,240-p.y);
+      assert(Math.abs(Math.sin(angle(a)-angle(b))) < .00001 && Math.cos(angle(a)-angle(b)) > .99999, 'coppia non allineata');
+    }
+    async function settled() { await wait(() => $('crypto-disk-motion').hidden,'snap disco'); }
+    function pointer(type, degrees, radius = 134) {
+      const angle = degrees*Math.PI/180;
+      const p = new w.DOMPoint(240+radius*Math.sin(angle),240-radius*Math.cos(angle)).matrixTransform(disk.getScreenCTM());
+      disk.dispatchEvent(new w.PointerEvent(type,{bubbles:true, pointerId:7,isPrimary:true,button:0,clientX:p.x,clientY:p.y}));
+    }
+    // Cattura simulata soltanto per gli eventi sintetici dell'harness.
+    let captured = false;
+    disk.setPointerCapture = () => {captured=true;};
+    disk.hasPointerCapture = () => captured;
+    disk.releasePointerCapture = () => {captured=false;};
+    aligned(23,0); aligned(2,5);
+    set('crypto-disk-select',23,'change');
+    equal($('crypto-map').tBodies[0].rows[0].cells[24].firstChild.getAttribute('aria-pressed'),'true','selezione settore');
+    pointer('pointerdown',350); pointer('pointermove',350+2*delta); pointer('pointerup',350+2*delta);
+    await settled(); equal($('crypto-key').value,'1','wrap in cifratura'); aligned(25,0);
+    const decrypt=d.querySelector('[name="crypto-operation"][value="decrypt"]'); decrypt.click();
+    set('crypto-key',3); await settled(); aligned(0,23);
+    pointer('pointerdown',350); pointer('pointermove',350+2*delta); pointer('pointerup',350+2*delta);
+    await settled(); equal($('crypto-key').value,'5','verso decifratura'); aligned(0,21);
+    pointer('pointerdown',90); pointer('pointermove',90+delta); await wait(() => $('crypto-key').value==='6','chiave durante drag');
+    pointer('pointercancel',90+delta); await settled(); equal($('crypto-key').value,'6','cancel conserva ultimo k'); aligned(0,20);
+    pointer('pointerdown',95); pointer('pointermove',95+delta); await wait(() => $('crypto-key').value==='7','aggiornamento drag');
+    pointer('lostpointercapture',95+delta); await settled(); equal($('crypto-key').value,'7','lost capture conserva k'); aligned(0,19);
+    pointer('pointerdown',90); set('crypto-alphabet','01'); pointer('pointermove',180); pointer('pointerup',180);
+    equal($('crypto-key').value,'7','cambio N termina drag'); aligned(0,1);
+    equal($('crypto-disk-inner').querySelectorAll('text').length,2,'etichette binarie');
+    click('crypto-disk-minus'); await settled(); aligned(0,0);
+    const key = $('crypto-key').value;
+    pointer('pointerdown',180); pointer('pointerup',180); equal($('crypto-key').value,key,'tap senza variazione chiave');
+    equal($('crypto-disk-select').value,'1','tap seleziona settore');
+  });
+
+  await scenario('Cesare: dimensioni disco, fallback e layout mobile', async () => {
+    click('lab-cryptography');
+    for (const n of [2,21,26,36,37,256]) {
+      const alphabet = Array.from({length:n},(_,i)=>String.fromCodePoint(0x4e00+i)).join('');
+      set('crypto-alphabet',alphabet);
+      equal($('crypto-disk-outer').querySelectorAll('[data-index]').length,n,'settori N='+n);
+      equal($('crypto-disk-inner').querySelectorAll('text').length,n<=36?n:0,'etichette N='+n);
+      equal($('crypto-disk-large').hidden,n<=36,'fallback N='+n);
+      equal($('crypto-map').tBodies[0].rows[0].cells.length,n+1,'mapping N='+n);
+      assert(d.documentElement.scrollWidth <= w.innerWidth,'overflow a N='+n);
+    }
+    set('crypto-key',''); assert($('crypto-disk-view').hidden && $('crypto-disk-select').disabled,'disco non disponibile');
+  },375);
+
+  await scenario('Cesare: traccia, posizioni, selezione indipendente e testo lungo', async () => {
+    click('lab-cryptography');
+    includes($('crypto-trace-source').textContent,'Carattere 1 di 10','posizione iniziale');
+    equal($('crypto-formula').textContent,'(2 + 3) mod 26 = 5','formula C → F');
+    click('crypto-next'); equal($('crypto-position').value,'2','passo successivo');
+    click('crypto-previous'); equal($('crypto-position').value,'1','passo precedente');
+    const x = $('crypto-map').tBodies[0].rows[0].cells[24].firstChild;
+    x.click(); equal($('crypto-trace-source').textContent,'Esempio dal mapping','simbolo assente');
+    equal($('crypto-formula').textContent,'(23 + 3) mod 26 = 0','wrap X → A');
+    includes($('crypto-trace-explanation').textContent,'26','prima del modulo');
+    equal($('crypto-disk-select').value,'23','sincronizzazione selezione');
+    click('crypto-return-to-text'); includes($('crypto-trace-source').textContent,'Carattere 1','ritorno al testo');
+    set('crypto-input','A!'.repeat(100)+'😀Z'); set('crypto-position',202);
+    equal($('crypto-trace-source').textContent,'Carattere 202 di 202','accesso oltre i primi 100');
+    equal($('crypto-formula').textContent,'(25 + 3) mod 26 = 2','ultimo simbolo');
+    assert($('crypto-tokens').children.length<=80,'finestra limitata');
+    click('crypto-previous'); equal($('crypto-trace-input').textContent,'😀','posizione code point emoji');
+    includes($('crypto-trace-input-code').textContent,'U+1F600','codice Unicode');
+    includes($('crypto-trace-input-code').textContent,'F0 9F 98 80','byte UTF-8');
+    assert($('crypto-formula').hidden,'estraneo senza calcolo');
+    set('crypto-policy','drop','change'); equal($('crypto-trace-output').textContent,'Scartato','status estraneo');
+    set('crypto-input','A'); equal($('crypto-position').value,'1','clamp dopo modifica');
+    d.querySelector('[name="crypto-operation"][value="decrypt"]').click();
+    equal($('crypto-formula').textContent,'(0 − 3) mod 26 = 23','decifratura A → X');
+    includes($('crypto-trace-explanation').textContent,'-3','indice negativo prima del modulo');
+    click('crypto-clear'); assert($('crypto-position').disabled && $('crypto-trace').hidden,'testo vuoto');
+    set('crypto-disk-select',0,'change'); equal($('crypto-trace-source').textContent,'Esempio dal mapping','esplorazione senza testo');
+    assert(!$('crypto-trace').hidden,'traccia mapping disponibile');
+    set('crypto-alphabet','01'); assert($('crypto-trace').hidden,'selezione precedente eliminata');
+  },375);
+
+  await scenario('Sessione integrata: encoder, offset, maschere, reperto e ritorno analisi', async () => {
+    click('tab-encoder');
+    const data = pixels(12,4,i=>[0,128,255,1][i%4]);
+    await uploaded('coverfile',file('copertura.png',png(12,4,data)),'cover');
+    click('openmasks'); selectMaskPlane('A1'); click('maskone'); click('savemasks');
+    set('encorder','R'); set('encbit',0); set('encoffx',2); set('message','È!');
+    await generateAndDownload();
+    const {image,blob} = await exported(0,'reperto.png');
+    const before = w.eval('({original, suspect, generatedPair, savedPlanes})');
+    const expected = new w.Uint8ClampedArray(data);
+    for(let i=3;i<expected.length;i+=4) expected[i]|=2;
+    const encoded = w.Stegano.encode(expected,12,4,'R','row',0,'È!',true,2,0);
+    bytesEqual(image.data,encoded,'composizione testo e maschera');
+    click('lab-cryptography'); set('crypto-alphabet','0123456789'); set('crypto-input','789'); set('crypto-key',5);
+    frame.style.width='375px'; await wait(()=>w.innerWidth===375,'resize in crittografia');
+    click('lab-steganography'); assert(!$('encoder').hidden,'ritorno encoder');
+    equal($('encoffx').value,'2','offset'); equal($('encorder').value,'R','canali');
+    equal($('message').value,'È!','testo'); includes($('masksummary').textContent,'1 maschere attive','maschere salvate');
+    const after = w.eval('({original, suspect, generatedPair, savedPlanes})');
+    assert(before.original===after.original && before.suspect===after.suspect && before.generatedPair===after.generatedPair && before.savedPlanes===after.savedPlanes,'stato canonico invariato');
+    bytesEqual(after.suspect.data,encoded,'reperto invariato al cambio laboratorio');
+    click('analysecreated'); assert(!$('analysis').hidden && $('lab-steganography').getAttribute('aria-pressed')==='true','analysecreated');
+    equal(d.activeElement,$('tab-analysis'),'focus analisi');
+    set('order','R'); set('extractbit',0); set('extoffx',2); set('count',24); click('extract'); click('decode');
+    equal($('decoded').textContent,'È!','estrazione con offset');
+    await uploaded('suspect',file('verifica.png',blob)); set('order','R'); set('extractbit',0); set('extoffx',2); set('count',24); click('extract'); click('decode');
+    equal($('decoded').textContent,'È!','round trip PNG');
+    click('lab-cryptography'); equal($('crypto-input').value,'789','stato Cesare conservato'); equal($('crypto-output').value,'234','risultato Cesare conservato');
+    click('lab-steganography'); equal($('decoded').textContent,'È!','decodifica conservata');
+  });
+
+  await scenario('Caricamento PNG asincrono durante Crittografia', async () => {
+    mode('manual'); const originalArrayBuffer = w.File.prototype.arrayBuffer; let release;
+    w.File.prototype.arrayBuffer = function () { return new Promise(resolve => { release = () => originalArrayBuffer.call(this).then(resolve); }); };
+    upload('suspect',file('lento.png',png(3,2,pixels(3,2),true))); assert(release,'lettura differita');
+    click('lab-cryptography'); release();
+    await wait(()=>$('suspectstate').textContent.startsWith('Caricato:'),'caricamento in background');
+    assert(!$('cryptography').hidden && $('analysis').hidden,'laboratorio attivo invariato');
+    click('lab-steganography'); equal($('canvas').width,3,'anteprima aggiornata al ritorno');
+    assert(!$('extract').disabled,'controlli aggiornati');
+  });
+
+  await scenario('Cesare: prestazioni N=256 e L=16.384', async () => {
+    click('lab-cryptography');
+    const alphabet = Array.from({length:256},(_,i)=>String.fromCodePoint(0x4e00+i)).join('');
+    set('crypto-alphabet',alphabet); set('crypto-input',alphabet.repeat(64));
+    const samples = [];
+    for (let i=0;i<25;i++) {
+      const start = w.performance.now();
+      set('crypto-key',i+1);
+      await new Promise(resolve => w.requestAnimationFrame(() => { $('crypto-output').getBoundingClientRect(); resolve(); }));
+      const elapsed = w.performance.now()-start;
+      if (i>=5) samples.push(elapsed);
+      equal($('crypto-output').value.length,16384,'output non troncato');
+      equal($('crypto-output').value[0],alphabet[i+1],'aggiornamento chiave');
+    }
+    const sorted=samples.slice().sort((a,b)=>a-b);
+    metrics.caesar = {N:256,L:16384,warmup:5,samples:samples.length,medianMs:Number(((sorted[9]+sorted[10])/2).toFixed(2)),maxMs:Number(Math.max(...samples).toFixed(2))};
+    assert($('crypto-tokens').children.length<=80,'finestra limitata');
   });
 
   await scenario('Cambio missione, guida guidata e reset manuale', async () => {
     click('nextstep'); includes($('guide').textContent, '2 / 6', 'passo'); $('notes').value = 'nota'; click('extract');
-    set('mission', 3, 'change'); click('load'); equal($('canvas').width, 64, 'missione figura'); includes($('guide').textContent, '1 / 6', 'reset passo'); equal($('notes').value, '', 'reset note'); includes($('bits').textContent, '0 bit', 'reset bit');
+    set('mission', 3, 'change'); click('load'); equal($('canvas').width, 64, 'missione figura'); includes($('guide').textContent, '1 / 6', 'reset passo'); equal($('notes').value, '', 'reset note'); includes($('bitsummary').textContent, '0 bit', 'reset bit');
     mode('manual'); assert($('missioncontrols').hidden && !$('manualcontrols').hidden, 'controlli manuali'); includes($('stats').textContent, 'Nessun reperto', 'reset immagini');
     mode('mission'); assert(!$('missioncontrols').hidden, 'ritorno missioni'); click('load'); includes($('brief').textContent, 'simbolo', 'missione scelta');
   });
@@ -92,9 +359,9 @@
   await scenario('RGB invisibili, differenze e raccolta manuale dei bit', async () => {
     mode('manual'); const a = [10, 20, 30, 0, 7, 8, 9, 255], b = [11, 20, 30, 0, 7, 8, 9, 255];
     await uploaded('original', file('a.png', png(2, 1, a))); await uploaded('suspect', file('b.png', png(2, 1, b)));
-    set('view', 'diff'); includes($('stats').textContent, '1 pixel alterati', 'diff'); includes($('planeinfo').textContent, '1 pixel alterati coinvolgono', 'avviso trasparenza');
+    set('view', 'diff'); includes($('stats').textContent, '1 pixel alterati', 'diff'); includes($('planeinfo').textContent, '1 coinvolgono trasparenza totale', 'avviso trasparenza');
     const row = [...$('pixel').querySelectorAll('tbody tr')][0]; includes(row.textContent, '10 / 00001010', 'RGB originale grezzo'); includes(row.textContent, '11 /', 'RGB sospetto grezzo');
-    const bit = row.querySelector('button[title^="Bit 0"]'); assert(bit.classList.contains('changed'), 'bit cambiato non evidenziato'); bit.click(); includes($('bits').textContent, '1 bit raccolti', 'raccolta manuale'); click('undo'); includes($('bits').textContent, '0 bit', 'annulla');
+    const bit = row.querySelector('button[title^="Bit 0"]'); assert(bit.classList.contains('changed'), 'bit cambiato non evidenziato'); bit.click(); includes($('bitsummary').textContent, '1 bit raccolti', 'raccolta manuale'); click('undo'); includes($('bitsummary').textContent, '0 bit', 'annulla');
     click('pixelrgb'); includes($('rgbcurrenttext').textContent, 'RGBA (11, 20, 30, 0)', 'esploratore pixel grezzo'); click('closergb');
   });
 
@@ -109,7 +376,7 @@
       set('mission', test.mission, 'change'); click('load');
       equal($('canvas').width, 32, 'larghezza missione ' + test.mission);
       set('order', test.order); set('scan', test.scan); set('extractbit', test.bit); set('count', 32); click('extract');
-      includes($('bits').textContent, '32 bit raccolti', 'raccolta missione ' + test.mission);
+      includes($('bitsummary').textContent, '32 bit raccolti', 'raccolta missione ' + test.mission);
       const actualBits = [...$('bits').querySelectorAll('.byte')].map(row => [...row.querySelectorAll('span')].map(cell => cell.textContent).join('')).join('');
       const expectedBits = [...new TextEncoder().encode(test.text)].map(byte => byte.toString(2).padStart(8, '0')).join('');
       equal(actualBits, expectedBits, 'bit missione ' + test.mission); click('decode'); equal($('decoded').textContent, test.text, 'decodifica missione ' + test.mission);
@@ -148,7 +415,7 @@
     }
     for (let i = 0; i < 3; i++) assert(zones[i] > 0 && changes[i] > 0, 'zona alfa non esercitata: ' + i);
     includes($('stats').textContent, `A: ${changes.reduce((sum, n) => sum + n, 0)}`, 'conteggio differenze alfa');
-    set('order', 'A'); set('scan', 'row'); set('extractbit', 0); set('count', 32); click('extract'); includes($('bits').textContent, '32 bit raccolti', 'raccolta'); click('decode'); equal($('decoded').textContent, 'LUCE', 'messaggio 007');
+    set('order', 'A'); set('scan', 'row'); set('extractbit', 0); set('count', 32); click('extract'); includes($('bitsummary').textContent, '32 bit raccolti', 'raccolta'); click('decode'); equal($('decoded').textContent, 'LUCE', 'messaggio 007');
     set('view', 'xor'); set('channel', 'A'); set('bit', 0); assert(!$('saveplane').hidden, 'piano A non esportabile'); includes($('planeinfo').textContent, `${changes.reduce((sum, n) => sum + n, 0)} bit modificati`, 'XOR A');
     click('saveplane'); const {image, blob} = await exported(0, 'piano.png'); equal(image.width, 32, 'larghezza PNG'); equal(image.height, 20, 'altezza PNG'); equal(image.colorType, 6, 'PNG RGBA'); bytesEqual(image.data, expectedPlane, 'PNG XOR A');
     mode('manual'); await uploaded('suspect', file('piano-007.png', blob)); includes($('suspectstate').textContent, 'PNG RGBA', 'ricarica PNG');
@@ -162,7 +429,7 @@
       includes($('stats').textContent, '1 pixel alterati', 'confronto solo RGB'); includes($('stats').textContent, 'XOR A non disponibile', 'avviso formati misti');
       set('view', 'xor'); assert(![...$('channel').options].some(o => o.value === 'A'), 'XOR A disponibile con RGB');
       set('channel', 'R'); set('bit', 0); click('saveplane'); const {image} = await exported(w.__downloads.length - 1, 'piano.png'); bytesEqual(image.data, [255,255,255,255,0,0,0,255], 'XOR RGB misto');
-      set('view', 'plane'); equal([...$('channel').options].some(o => o.value === 'A'), !swap, 'A su piano sospetta');
+      set('view', 'plane'); assert(![...$('channel').options].some(o => o.value === 'A'), 'A nel confronto dei piani misti');
       equal([...$('order').options].some(o => o.value === 'A'), !swap, 'A su estrazione sospetta');
     }
   });
@@ -171,7 +438,7 @@
     mode('manual'); const data = pixels(8, 1); await uploaded('original', file('opaca.png', png(8, 1, data)));
     includes($('originalstate').textContent, 'PNG RGBA', 'formato opaco'); includes($('originalstate').textContent, 'nessuna trasparenza effettiva', 'alfa opaco');
     assert([...$('encorder').options].some(o => o.value === 'A'), 'encoder A assente su RGBA opaca');
-    click('tab-encoder'); set('encorder', 'A'); set('encbit', 0); set('message', 'A'); click('encode');
+    click('tab-encoder'); set('encorder', 'A'); set('encbit', 0); set('message', 'A'); await generateAndDownload();
     const {image, blob} = await exported(0, 'reperto.png'); equal(image.colorType, 6, 'export mantiene RGBA');
     const expected = data.slice(); for (let i = 0; i < 8; i++) expected[i * 4 + 3] = 254 | Number('01000001'[i]); bytesEqual(image.data, expected, 'byte RGBA opaca');
     click('analysecreated'); set('view', 'xor'); set('channel', 'A'); includes($('planeinfo').textContent, '6 bit modificati', 'XOR alfa');
@@ -180,25 +447,37 @@
 
   await scenario('Encoder testo UTF-8 su A, export e ricarica PNG', async () => {
     click('tab-encoder'); const data = pixels(8, 2, i => [0, 128, 255, 1][i % 4]); await uploaded('coverfile', file('cover.png', png(8, 2, data)), 'cover');
-    set('encorder', 'A'); set('encbit', 0); set('message', 'é'); includes($('capacity').textContent, '16 bit · 2 byte', 'capacità UTF-8'); click('encode');
+    set('encorder', 'A'); set('encbit', 0); set('message', 'é'); includes($('capacity').textContent, 'Capacità: 2 byte · Utilizzati: 2 byte · Ancora disponibili: 0 byte', 'capacità UTF-8'); await generateAndDownload();
     const {image, blob} = await exported(0, 'reperto.png'); equal(image.colorType, 6, 'export RGBA'); const expected = data.slice(), bits = '1100001110101001'; for (let i = 0; i < 16; i++) expected[i * 4 + 3] = (expected[i * 4 + 3] & 254) | Number(bits[i]); bytesEqual(image.data, expected, 'byte testo');
     click('analysecreated'); equal($('tab-analysis').getAttribute('aria-selected'), 'true', 'ritorno analisi'); set('order', 'A'); set('count', 16); click('extract'); click('decode'); equal($('decoded').textContent, 'é', 'testo creato');
     click('clearsuspect'); await uploaded('suspect', file('ricaricato.png', blob)); set('order', 'A'); set('count', 16); click('extract'); click('decode'); equal($('decoded').textContent, 'é', 'testo ricaricato');
-    set('x', 4); set('y', 0); click('inspect'); const rows = $('pixel').querySelectorAll('tbody tr'); includes(rows[0].cells[2].textContent, '45 /', 'RGB grezzo dopo reload'); includes(rows[3].cells[2].textContent, '0 /', 'pixel trasparente dopo reload');
+    set('x', 4); set('y', 0); const rows = $('pixel').querySelectorAll('tbody tr'); includes(rows[0].cells[2].textContent, '45 /', 'RGB grezzo dopo reload'); includes(rows[3].cells[2].textContent, '0 /', 'pixel trasparente dopo reload');
   });
 
   await scenario('Encoder testo RGB, capacità e formato nativo', async () => {
-    click('tab-encoder'); const data = pixels(8, 1); await uploaded('coverfile', file('rgb.png', png(8, 1, data, false)), 'cover'); set('encorder', 'R'); set('message', 'AB'); click('encode'); includes($('encstatus').textContent, 'troppo lungo', 'errore capacità'); equal(w.__downloads.length, 0, 'download oltre capacità');
-    set('message', 'A'); click('encode'); const {image, blob} = await exported(0, 'reperto.png'); equal(image.colorType, 2, 'export RGB'); const expected = data.slice(); for (let i = 0; i < 8; i++) expected[i * 4] = (expected[i * 4] & 254) | Number('01000001'[i]); bytesEqual(image.data, expected, 'byte RGB');
+    click('tab-encoder'); const data = pixels(8, 1); await uploaded('coverfile', file('rgb.png', png(8, 1, data, false)), 'cover'); set('encorder', 'R'); set('message', 'AB'); assert($('encode').disabled, 'generazione oltre capacità bloccata'); includes($('generationSummary').textContent, 'oltre la capacità', 'errore capacità'); click('encode'); equal(w.__downloads.length, 0, 'download oltre capacità');
+    set('message', 'A'); await generateAndDownload(); const {image, blob} = await exported(0, 'reperto.png'); equal(image.colorType, 2, 'export RGB'); const expected = data.slice(); for (let i = 0; i < 8; i++) expected[i * 4] = (expected[i * 4] & 254) | Number('01000001'[i]); bytesEqual(image.data, expected, 'byte RGB');
     const bitmap = await w.createImageBitmap(blob, {colorSpaceConversion:'none'}); const nativeCanvas = d.createElement('canvas'); nativeCanvas.width = 8; nativeCanvas.height = 1; const ctx = nativeCanvas.getContext('2d'); ctx.drawImage(bitmap, 0, 0); bytesEqual(ctx.getImageData(0, 0, 8, 1).data, expected, 'decoder PNG nativo'); bitmap.close();
   });
 
-  await scenario('Maschera RGBA trasparente: soglia RGB e export', async () => {
+  await scenario('Maschera RGBA: editor, undo/redo e export', async () => {
     click('tab-encoder'); const cover = pixels(2, 2, i => [0, 128, 255, 1][i]);
-    const mask = [128,128,128,0, 127,128,128,255, 255,255,255,0, 0,0,0,255];
-    await uploaded('coverfile', file('cover.png', png(2, 2, cover)), 'cover'); await uploaded('maskfile', file('mask.png', png(2, 2, mask)), 'mask'); set('maskchannel', 'A'); set('maskbit', 1); click('hidemask');
-    const {image} = await exported(0, 'reperto-immagine.png'); const expected = cover.slice(); for (let i = 0; i < 4; i++) expected[4*i+3] = (expected[4*i+3] & ~2) | ([1,0,1,0][i] << 1); bytesEqual(image.data, expected, 'maschera');
-    await uploaded('maskfile', file('small.png', png(1, 1, [0,0,0,255])), 'mask'); click('hidemask'); includes($('encstatus').textContent, 'stesse dimensioni', 'dimensioni maschera'); equal(w.__downloads.length, 1, 'download maschera incompatibile');
+    await uploaded('coverfile', file('cover.png', png(2, 2, cover)), 'cover');
+    click('openmasks'); assert($('maskdialog').open, 'editor aperto');
+    selectMaskPlane('A1'); click('maskzero');
+    set('masktool', 'invert', 'change'); toggleMaskPixel(0,0); toggleMaskPixel(0,1);
+    click('maskundo'); click('maskredo');
+    click('maskexport');
+    const {image: mask} = await exported(0, 'maschera-A1.png');
+    bytesEqual(mask.data, [255,255,255,255,0,0,0,255,255,255,255,255,0,0,0,255], 'maschera esportata');
+    click('savemasks'); includes($('masksummary').textContent, '1 maschere attive', 'maschera salvata');
+    await generateAndDownload();
+    const {image} = await exported(1, 'reperto.png'); const expected = cover.slice();
+    for (let i = 0; i < 4; i++) expected[4*i+3] = (expected[4*i+3] & ~2) | ([1,0,1,0][i] << 1);
+    bytesEqual(image.data, expected, 'maschera applicata anche a pixel trasparenti');
+    await uploaded('coverfile', file('small.png', png(1, 1, [0,0,0,255])), 'cover');
+    includes($('masksummary').textContent, '0 maschere attive', 'maschere incompatibili azzerate');
+    assert($('encode').disabled, 'generazione senza maschera bloccata'); equal(w.__downloads.length, 2, 'nessun download incompatibile');
   });
 
   await scenario('Piano XOR esportato, pixel opachi e reload', async () => {
@@ -237,9 +516,10 @@
   });
 
   await scenario('Tabella ASCII, ricerca e chiusura', async () => {
-    click('openascii'); assert($('asciidialog').open, 'dialog ASCII aperto'); equal($('ascii').rows.length, 128, 'numero righe');
+    click('openascii'); assert($('asciidialog').open, 'dialog ASCII aperto'); equal($('ascii').rows.length, 159, 'numero righe ASCII e Unicode');
+    for (let i=0; i<128; i++) equal($('ascii').rows[i].cells[1].textContent, 'U+'+i.toString(16).toUpperCase().padStart(4,'0'), 'riferimento ASCII');
     set('asciisearch', '0x41'); equal($('ascii').rows.length, 1, 'filtro esadecimale'); includes($('ascii').textContent, '01000001', 'binario A');
-    set('asciisearch', '65'); equal($('ascii').rows.length, 1, 'filtro decimale'); click('closeascii'); assert(!$('asciidialog').open, 'dialog chiuso'); click('asciinear'); equal($('asciisearch').value, '', 'reset ricerca'); click('closeascii');
+    set('asciisearch', '65'); equal([...$('ascii').rows].map(row => row.cells[1].textContent).join(','), 'U+0041,U+0065', 'ricerca 65 decimale ed esadecimale'); click('closeascii'); assert(!$('asciidialog').open, 'dialog chiuso'); click('asciinear'); equal($('asciisearch').value, '', 'reset ricerca'); click('closeascii');
   });
 
   await scenario('Esploratore RGBA: bit, riferimento e indipendenza', async () => {
@@ -260,7 +540,7 @@
   await scenario('Guida: apertura browser e collegamenti relativi', async () => {
     const a = [...d.querySelectorAll('a')].find(el => el.textContent.includes('Guida all’uso')); equal(a.getAttribute('href'), 'guide.html', 'link guida relativo'); equal(new URL(a.href).pathname, '/deploy/guide.html', 'risoluzione guida');
     const url = a.href; await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(Error('Timeout guida')), 5000); frame.onload = () => { clearTimeout(timer); resolve(); }; frame.src = url; });
-    w = frame.contentWindow; d = w.document; $ = id => d.getElementById(id); assert($('analisi') && $('encoder'), 'sezioni guida'); equal(d.title, 'Guida SteganoLab', 'titolo guida'); equal(d.querySelector('header a').getAttribute('href'), 'index.html', 'ritorno relativo');
+    w = frame.contentWindow; d = w.document; $ = id => d.getElementById(id); assert($('analisi') && $('encoder') && $('cesare'), 'sezioni guida'); assert(d.querySelector('nav a[href="#cesare"]'), 'indice crittografia'); equal(d.title, 'Guida SteganoLab — laboratorio di steganografia e crittografia', 'titolo guida'); equal(d.querySelector('header a').getAttribute('href'), 'index.html', 'ritorno relativo'); includes(d.querySelector('header').textContent,'1.0.0','versione guida');
     assert(w.performance.getEntriesByType('resource').some(e => new URL(e.name).pathname === '/deploy/style.css'), 'CSS guida non caricato');
   });
 
@@ -413,6 +693,6 @@
     assert(!$('start').disabled, 'nuovo avvio disponibile');
   }, 1000, 'ai-training/benchmark.html');
 
-  const requests = ['/deploy/style.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js'];
-  await fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests, browser:navigator.userAgent, requests})});
+  const requests = ['/deploy/style.css', '/deploy/crypto.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js', '/deploy/crypto-core.js', '/deploy/crypto-ui.js'];
+  await fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests, browser:navigator.userAgent, requests, metrics})});
 })().catch(error => fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests:[{name:'Harness', ok:false, error:String(error.stack || error)}], browser:navigator.userAgent})}));

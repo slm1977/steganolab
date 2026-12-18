@@ -1,4 +1,4 @@
-# Specifica tecnica — SteganoLab 0.5.0
+# Specifica tecnica — SteganoLab 1.0.0
 
 ## Architettura e formato
 
@@ -18,9 +18,9 @@ Analisi, ispezione, estrazione, codifica ed esportazione operano sul buffer grez
 
 Il testo è UTF-8 senza intestazione o terminatore. Ogni byte viene scritto MSB-first, dal bit 7 al bit 0. Da (0,0), `row` percorre le righe da sinistra a destra e dall'alto in basso; `col` percorre le colonne dall'alto in basso e da sinistra a destra. Per ogni pixel si visitano i canali distinti nell'ordine selezionato, usando un bit di posizione 0–7 per canale; A è disponibile solo per RGBA nativa. Anche bit invariati e pixel trasparenti partecipano. La lunghezza in bit e i parametri devono essere noti o ipotizzati.
 
-La capacità è `larghezza × altezza × numero_canali` bit, ovvero `floor(capacità_bit / 8)` byte UTF-8 completi. La decodifica richiede gruppi completi e UTF-8 valido. L'interfaccia raccoglie al massimo 65.536 bit, manualmente o automaticamente, e ne mostra i primi 512. Non c'è cifratura né autenticazione.
+La capacità è `larghezza × altezza × numero_canali` bit, ovvero `floor(capacità_bit / 8)` byte UTF-8 completi. La decodifica richiede gruppi completi e UTF-8 valido. L'interfaccia raccoglie al massimo 65.536 bit, manualmente o automaticamente, e ne mostra i primi 512. Il protocollo LSB è privo di cifratura e autenticazione.
 
-Per la figura monocromatica maschera e copertura hanno dimensioni uguali. La somma RGB grezza della maschera ≥ 384 produce 1, altrimenti 0: **l'alfa della maschera è ignorato**. Un bit per pixel viene scritto nel canale e piano scelti, senza intestazione; A come destinazione richiede copertura RGBA. Il codice modifica solo il bit selezionato nelle posizioni utilizzate e mantiene gli altri valori.
+Nel motore LSB, per la figura monocromatica maschera e copertura hanno dimensioni uguali. La somma RGB grezza della maschera ≥ 384 produce 1, altrimenti 0: **l'alfa della maschera è ignorato**. Un bit per pixel viene scritto nel canale e piano scelti, senza intestazione; A come destinazione richiede copertura RGBA. Il codice modifica solo il bit selezionato nelle posizioni utilizzate e mantiene gli altri valori.
 
 ## Analisi e interfaccia
 
@@ -35,3 +35,18 @@ Dal progetto: `node tests/core.test.js` per protocollo, RGBA e regressioni; `nod
 Verificare anche manualmente nel browser caricamento RGB/RGBA, ispezione dei pixel, esportazione e ricaricamento dei reperti e dei piani, navigazione e resa. Il tutor è separato e non riceve automaticamente eventi, pixel o file della UI.
 ## Offset testuale (v0.5.1)
 Coordinate X,Y intere, origine (0,0). Scansione per righe: indice y*w+x; per colonne: x*h+y. Capacità residua (w*h-indice)*numero canali. Encoder ed estrazione automatica usano lo stesso offset; raccolta manuale libera. Nessuna intestazione aggiunta. Le immagini binarie e le missioni esistenti restano invariate.
+
+
+## Laboratorio di crittografia
+
+La navigazione primaria offre Steganografia e Crittografia. La prima conserva le due sottoschede storiche; il ritorno ripristina la sottoscheda precedentemente attiva. Le operazioni LSB asincrone possono completarsi in memoria durante la visualizzazione di Cesare. Il rendering LSB viene sospeso finché la relativa area è nascosta e riprende al ritorno con zoom e posizioni di scorrimento preservati, compatibilmente con le dimensioni della finestra e dei reperti.
+
+Il file `crypto-core.js` espone `SteganoCrypto` nel browser e tramite CommonJS in Node. `validateAlphabet(raw)` valida una sequenza ordinata di 2–256 punti di codice Unicode distinti e restituisce simboli immutabili e N; gli errori riportano un codice e i dati diagnostici. Sono rifiutati controlli C0/C1, proprietà Unicode Bidi_Control e surrogate isolate. Lo spazio U+0020 è ammesso. La chiave testuale è analizzata da `parseKey` dopo la rimozione degli spazi esterni, con sintassi decimale intera e `Number.isSafeInteger`.
+
+`createCaesar({alphabet, key, operation, outsidePolicy})` restituisce un contesto immutabile con la permutazione `mapping`, `transform(text)` e `inspect(symbol)`. Si calcola k = ((chiave % N) + N) % N, poi s = k in cifratura e s = −k in decifratura, j = ((i + s) % N + N) % N. Normalizzare prima della somma mantiene il calcolo esatto. La mappa dei simboli in ingresso è costruita una volta con Map; la complessità di costruzione e trasformazione è O(N+L), con L numero di punti di codice. La politica preserve conserva esattamente i punti di codice estranei e garantisce il round trip sul testo Unicode ben formato, con stesso alfabeto ordinato e chiave. La politica drop perde i simboli estranei. Il motore elabora interamente il testo; l’interfaccia limita i messaggi a 16.384 punti di codice e mostra errori senza troncare o conservare risultati obsoleti.
+
+`crypto-ui.js` mantiene lo stato della sessione e coordina risultato, contatori, mapping e traccia selezionata. Il mapping crea al massimo 256 coppie e il navigatore mostra una finestra di 80 caratteri. Tabella, disco, tastiera e input operano sul medesimo contesto. La geometria SVG usa indice zero in alto, settori orari di ampiezza Δ = 360/N e rotazione interna −s × Δ. Pointer Events con coordinate convertite tramite inverse CTM e delta angolare normalizzato tra −180° e +180° permettono drag, snap e wrap; gli eventi ad alta frequenza sono raggruppati con requestAnimationFrame. Gli aggiornamenti discreti usano transizioni di 150 ms, disabilitate con prefers-reduced-motion. Tra 37 e 256 simboli il disco mostra tacche e la coppia selezionata, mentre la tabella conserva ogni simbolo. `crypto.css` contiene le regole circoscritte alla navigazione e al pannello.
+
+Nessun dato viene trasferito automaticamente al protocollo LSB, al tutor o al playground. Non vengono aggiunte dipendenze, richieste esterne, persistenza o telemetria. Il modello lavora sui punti di codice, con confronto esatto e senza NFC implicito; un grafema composto può comprendere più simboli. I campi multilinea nativi del browser rappresentano i fine riga come LF; il motore puro conserva esattamente il testo ricevuto.
+
+Eseguire `node tests/crypto-core.test.js` per i vettori T01–T20, gli errori e le proprietà deterministiche. La suite UI esercita gli ingressi integrati, la geometria del disco, le selezioni, la gestione dei messaggi e misura l’aggiornamento con N = 256 e L = 16.384 dopo cinque variazioni di warm-up e per venti campioni.
