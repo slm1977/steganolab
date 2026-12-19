@@ -1,4 +1,4 @@
-# Specifica tecnica — SteganoLab 1.0.0
+# Specifica tecnica — SteganoLab 1.1.0
 
 ## Architettura e formato
 
@@ -50,3 +50,19 @@ Il file `crypto-core.js` espone `SteganoCrypto` nel browser e tramite CommonJS i
 Nessun dato viene trasferito automaticamente al protocollo LSB, al tutor o al playground. Non vengono aggiunte dipendenze, richieste esterne, persistenza o telemetria. Il modello lavora sui punti di codice, con confronto esatto e senza NFC implicito; un grafema composto può comprendere più simboli. I campi multilinea nativi del browser rappresentano i fine riga come LF; il motore puro conserva esattamente il testo ricevuto.
 
 Eseguire `node tests/crypto-core.test.js` per i vettori T01–T20, gli errori e le proprietà deterministiche. La suite UI esercita gli ingressi integrati, la geometria del disco, le selezioni, la gestione dei messaggi e misura l’aggiornamento con N = 256 e L = 16.384 dopo cinque variazioni di warm-up e per venti campioni.
+
+## Laboratorio Vigenère
+
+Il contenitore Crittografia ospita i pannelli Cesare e Vigenère con navigazione a schede; ciascun controllore conserva il suo stato. Gli eventi di ciclo vita `labshow` e `labhide` gestiscono la sospensione delle animazioni e il ripristino delle viste. I componenti condivisi in `crypto-shared-ui.js` comprendono etichette Unicode, riordino dell’alfabeto, copia, geometria e rendering dei settori, evidenziazione e animazione della rotazione. Cesare conserva i propri gesti di drag; Vigenère seleziona esempi e posizioni della chiave.
+
+`crypto-core.js` estende l’API con `validateVigenereKey(raw, alphabet)` e `createVigenere({alphabet, keyword, operation, outsidePolicy})`. La chiave ha 1–256 punti di codice appartenenti all’alfabeto, con duplicati ammessi. L’alfabeto ha 2–256 simboli distinti. Non si applicano trim, normalizzazione o conversioni implicite alla parola chiave.
+
+Per ogni simbolo utile, q indica il numero di simboli già trasformati. Il periodo è m, la posizione nella chiave è r = q mod m e k è l’indice di K[r] nell’alfabeto. La trasformazione usa j = (i + k) mod N in cifratura e j = (i − k) mod N in decifratura. Gli estranei mantengono q invariato: preserve li conserva, drop li scarta. Se lo spazio è nell’alfabeto partecipa alla trasformazione. Il round trip conserva il testo Unicode ben formato con preserve; il core rifiuta surrogate isolate.
+
+Il contesto immutabile fornisce `period`, `keySymbols`, `keyIndices`, `transform`, `inspect`, `mappingForKeyPosition`, `inspectShift` e `tableCell`. `transform` restituisce output, conteggi e passi immutabili in tempo e spazio O(N+m+L). Ciascun passo usa indici da zero e riporta `inputPosition`, `mappedPosition`, `keyPosition`, `keySymbol`, `keyIndex`, `shift`, `rawIndex`, `inIndex`, `outIndex`, `output`, `status` e `nextKeyPosition`. Per gli estranei, gli indici di sostituzione e la posizione di chiave sono null; nextKeyPosition indica la prossima posizione non consumata. `inspectShift` consente un esempio con indice chiave generico, senza attribuzione a uno slot della parola chiave. La Tabula Recta mantiene la relazione canonica cella = (colonna + riga) mod N in entrambi i versi.
+
+`vigenere-ui.js` distingue posizione salvata del testo ed esempio indipendente. La selezione di un passo accede alla traccia senza ripetere la trasformazione. Il cambio di alfabeto, chiave, testo, verso o politica ripristina l’esplorazione del testo e convalida la posizione; a testo vuoto viene proposto un esempio. I limiti dei campi sono 256 punti di codice per alfabeto e chiave e 16.384 per messaggio. Come in Cesare, i campi multilinea del browser rappresentano i fine riga come LF; il motore puro conserva esattamente il testo ricevuto.
+
+L’allineamento mostra al massimo 80 colonne per volta (32 per alfabeti oltre 36 simboli). La tavola mostra N×N fino a 36 simboli, poi finestre 16×16 con selettori per raggiungere ogni coordinata. Le celle sono riutilizzate al cambio pagina. La vista estesa sposta temporaneamente lo stesso pannello della tavola in un dialog nativo e adatta le celle alle dimensioni disponibili, mantenendo selezione, semantica e paginazione. Sugli schermi troppo piccoli è disponibile lo scorrimento interno. Il disco dinamico allinea la rotazione interna −s × 360/N, con s = k o −k; i dischi multipli materializzano al massimo otto posizioni per volta, due per alfabeti ampi. In tale caso le tacche sono un path SVG condiviso per anello, con marcatori selezionati separatamente. Le ripetizioni della chiave restano posizioni distinte. Le transizioni usano 150 ms e rispettano prefers-reduced-motion. Le viste derivano dalla traccia e dal contesto; il cambio di selezione non altera chiave o output.
+
+Eseguire `node tests/vigenere-core.test.js` per V01–V20, proprietà, validazione e coerenza di tavola e traccia. La suite browser misura separatamente le due modalità del disco al carico massimo e verifica la conservazione dei flussi LSB e Cesare.

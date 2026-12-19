@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const C = SteganoCrypto;
-  const panel = document.getElementById('cryptography');
+  const {symbolLabel, symbolDescription, alphabetError, codeAndBytes, radialLine, buildRing, unwrap,
+    OUTER_RADIUS, INNER_RADIUS, RING_WIDTH, drawRingRotation, reorderAlphabet, createRotation, highlightRings, pointerCoordinates} = SteganoCryptoUI;
+  const panel = document.getElementById('caesar-panel');
   const el = name => panel.querySelector('#crypto-' + name);
   const MAX_TEXT = 16384;
   const DEFAULT_TEXT = 'CIAO MONDO';
@@ -13,39 +15,13 @@
   });
   const state = defaults();
   const TOKEN_WINDOW = 80;
-  const utf8 = new TextEncoder();
   let current = null, mappingAlphabet = null, mappingButtons = [], mappingShift = null, mappingOperation = null;
   let tokenText = null, tokenStart = -1, tokenButtons = [];
-  const DISK_CENTER = 240;
-  const OUTER_RADIUS = 195, INNER_RADIUS = 134, RING_WIDTH = 60;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let diskAlphabet = null, diskRings = [], visibleRotation = 0;
-  let animationFrame = 0, animationTarget = null, dragFrame = 0, drag = null;
+  let diskAlphabet = null, diskRings = [];
+  let dragFrame = 0, drag = null;
+  const rotation = createRotation(angle => drawRingRotation(el('disk-inner'), diskRings[1] || [], angle), renderDiskMotion);
 
-  function codePoint(symbol) {
-    return 'U+' + symbol.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
-  }
-  function symbolLabel(symbol) {
-    if (symbol === ' ') return 'SP';
-    if (symbol === '\n') return 'LF';
-    if (symbol === '\r') return 'CR';
-    if (symbol === '\t') return 'TAB';
-    if (/[\p{C}\p{M}\p{Z}\p{Default_Ignorable_Code_Point}]/u.test(symbol)) return codePoint(symbol);
-    return symbol;
-  }
-  function symbolDescription(symbol) {
-    return symbolLabel(symbol) + ' (' + codePoint(symbol) + ')';
-  }
-  function alphabetError(error) {
-    if (error.code === 'alphabet-duplicate') {
-      return error.message + ' ' + error.details.duplicates.map(({symbol, firstIndex, index}) =>
-        symbolDescription(symbol) + ' agli indici ' + firstIndex + ' e ' + index).join('; ');
-    }
-    if (error.code === 'alphabet-symbol') {
-      return error.message + ' ' + codePoint(error.details.symbol) + ' all’indice ' + error.details.index + '.';
-    }
-    return error.message;
-  }
   function setError(name, message) {
     el(name).setAttribute('aria-invalid', String(Boolean(message)));
     const error = el(name + '-error');
@@ -88,15 +64,7 @@
     update();
   }
   function reorder(shuffle) {
-    const symbols = [...C.validateAlphabet(state.alphabetRaw).symbols];
-    if (shuffle) {
-      // Fisher–Yates per esplorare l'ordine dei simboli a fini didattici.
-      for (let i = symbols.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [symbols[i], symbols[j]] = [symbols[j], symbols[i]];
-      }
-    } else symbols.reverse();
-    setAlphabet(symbols.join(''));
+    setAlphabet(reorderAlphabet(state.alphabetRaw, shuffle));
   }
   function stepKey(delta) {
     const key = C.parseKey(state.keyRaw) + delta;
@@ -188,10 +156,6 @@
     state.selectedPosition = Math.max(0, Math.min(position, current.inputSymbols.length - 1));
     state.selectedMappingIndex = null;
     renderSelection();
-  }
-  function codeAndBytes(symbol) {
-    const bytes = Array.from(utf8.encode(symbol), byte => byte.toString(16).toUpperCase().padStart(2, '0'));
-    return codePoint(symbol) + ' · UTF-8 ' + bytes.join(' ') + ' (hex)';
   }
   function renderTokens(symbols, fromMapping) {
     const container = el('tokens');
@@ -286,54 +250,8 @@
     });
   }
 
-  function svgNode(tag, attributes = {}) {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-    return node;
-  }
-  function polar(radius, angle) {
-    const radians = angle * Math.PI / 180;
-    return [DISK_CENTER + radius * Math.sin(radians), DISK_CENTER - radius * Math.cos(radians)];
-  }
-  function radialLine(line, first, last, angle) {
-    const [x1, y1] = polar(first, angle), [x2, y2] = polar(last, angle);
-    for (const [name, value] of Object.entries({x1, y1, x2, y2})) line.setAttribute(name, value);
-  }
-  function buildRing(group, radius, symbols) {
-    group.replaceChildren();
-    group.append(svgNode('circle', {
-      cx: DISK_CENTER, cy: DISK_CENTER, r: radius, fill: 'none',
-      'stroke-width': RING_WIDTH, class: 'crypto-ring-base'
-    }));
-    const delta = 360 / symbols.length;
-    const available = Math.max(3, 2 * radius * Math.sin(Math.PI / symbols.length) - 3);
-    return symbols.map((symbol, index) => {
-      const sector = svgNode('g', {'data-index': index, 'data-selected': 'false'});
-      const tick = svgNode('line', {class: 'crypto-sector-tick'});
-      const angle = index * delta;
-      radialLine(tick, radius - RING_WIDTH / 2, radius + RING_WIDTH / 2, angle - delta / 2);
-      const [x, y] = polar(radius, angle);
-      sector.append(tick, svgNode('circle', {cx: x, cy: y, r: Math.min(21, available / 2), class: 'crypto-sector-marker'}));
-      let label = null;
-      if (symbols.length <= 36) {
-        const text = symbolLabel(symbol), count = Array.from(text).length;
-        const fontSize = Math.min(20, Math.max(8, available / Math.max(1, count * .65)));
-        label = svgNode('text', {x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': fontSize, class: 'crypto-sector-text'});
-        if (count * fontSize * .65 > available) {
-          label.setAttribute('textLength', available);
-          label.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-        }
-        label.textContent = text;
-        sector.append(label);
-      }
-      const title = svgNode('title'); title.textContent = symbolDescription(symbol);
-      sector.append(title);
-      group.append(sector);
-      return {sector, label, x, y};
-    });
-  }
   function buildDisk(context) {
-    cancelAnimation();
+    rotation.cancel();
     diskRings = [
       buildRing(el('disk-outer'), OUTER_RADIUS, context.symbols),
       buildRing(el('disk-inner'), INNER_RADIUS, context.symbols)
@@ -342,53 +260,17 @@
     select.replaceChildren(new Option('Seleziona un settore', ''));
     context.symbols.forEach((symbol, index) => select.add(new Option(index + ' · ' + symbolDescription(symbol), index)));
     diskAlphabet = state.alphabetRaw;
-    visibleRotation = 0;
-  }
-  function unwrap(delta) {
-    return ((delta + 180) % 360 + 360) % 360 - 180;
-  }
-  function drawRotation(angle) {
-    visibleRotation = angle;
-    el('disk-inner').setAttribute('transform', 'rotate(' + angle + ' ' + DISK_CENTER + ' ' + DISK_CENTER + ')');
-    for (const {label, x, y} of diskRings[1] || []) {
-      if (label) label.setAttribute('transform', 'rotate(' + (-angle) + ' ' + x + ' ' + y + ')');
-    }
-  }
-  function cancelAnimation() {
-    if (animationFrame) cancelAnimationFrame(animationFrame);
-    animationFrame = 0;
-    animationTarget = null;
+    rotation.reset();
   }
   function renderDiskMotion() {
-    const moving = Boolean(drag?.moved || animationFrame);
+    const moving = Boolean(drag?.moved || rotation.moving);
     el('disk-motion').hidden = !moving;
     el('disk-ray').toggleAttribute('hidden', moving || selectedDetail()?.inIndex == null);
   }
   function alignDisk(immediate = false) {
     if (!current) return;
     const canonical = -current.context.shift * 360 / current.context.size;
-    const target = visibleRotation + unwrap(canonical - visibleRotation);
-    if (!immediate && animationTarget !== null && Math.abs(unwrap(target - animationTarget)) < 1e-8) return;
-    cancelAnimation();
-    const start = visibleRotation, delta = target - start;
-    if (immediate || reducedMotion.matches || panel.hidden || Math.abs(delta) < 1e-8) {
-      drawRotation(target);
-      renderDiskMotion();
-      return;
-    }
-    const started = performance.now();
-    animationTarget = target;
-    function frame(now) {
-      const progress = Math.min(1, (now - started) / 150);
-      drawRotation(start + delta * (1 - (1 - progress) ** 2));
-      if (progress < 1) animationFrame = requestAnimationFrame(frame);
-      else {
-        animationFrame = 0; animationTarget = null;
-        drawRotation(target); renderDiskMotion();
-      }
-    }
-    animationFrame = requestAnimationFrame(frame);
-    renderDiskMotion();
+    rotation.align(canonical, immediate || reducedMotion.matches || Boolean(panel.closest('[hidden]')));
   }
   function renderDisk() {
     el('disk-view').hidden = !current;
@@ -397,7 +279,7 @@
     el('disk-plus').disabled = !current || el('key-plus').disabled;
     el('disk-select').disabled = !current;
     if (!current) {
-      cancelAnimation();
+      rotation.cancel();
       return;
     }
     const {context} = current, rebuild = diskAlphabet !== state.alphabetRaw;
@@ -414,13 +296,7 @@
   function renderDiskSelection(detail) {
     if (!current) return;
     const mapped = detail && detail.status === 'mapped';
-    diskRings.forEach((ring, ringIndex) => {
-      const selected = mapped ? (ringIndex === 0 ? detail.inIndex : detail.outIndex) : -1;
-      ring.forEach(({sector}, index) => {
-        const value = String(index === selected);
-        if (sector.getAttribute('data-selected') !== value) sector.setAttribute('data-selected', value);
-      });
-    });
+    highlightRings(diskRings, detail);
     const pair = el('disk-pair');
     const text = mapped ? symbolLabel(detail.input) + ' → ' + symbolLabel(detail.output) : 'Seleziona una coppia';
     pair.textContent = mapped ? '⁨' + symbolLabel(detail.input) + '⁩ → ⁨' + symbolLabel(detail.output) + '⁩' : text;
@@ -437,13 +313,6 @@
     renderDiskMotion();
   }
 
-  function pointerCoordinates(event) {
-    const matrix = el('disk').getScreenCTM();
-    if (!matrix) return null;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const x = point.x - DISK_CENTER, y = point.y - DISK_CENTER;
-    return {radius: Math.hypot(x, y), angle: Math.atan2(x, -y) * 180 / Math.PI};
-  }
   function selectSector(angle) {
     selectMapping(C.normalizeKey(Math.round(angle / (360 / current.context.size)), current.context.size));
   }
@@ -460,12 +329,12 @@
     const direction = state.operation === 'encrypt' ? -1 : 1;
     const key = C.normalizeKey(Math.round(direction * drag.rotation / (360 / current.context.size)), current.context.size);
     if (state.keyRaw !== String(key)) setKey(key, true);
-    drawRotation(drag.rotation);
+    rotation.draw(drag.rotation);
     renderDiskMotion();
   }
   function progressDrag(event) {
     if (!drag || drag.id !== event.pointerId) return;
-    const point = pointerCoordinates(event);
+    const point = pointerCoordinates(el('disk'), event);
     if (!point || point.radius < 25) return;
     drag.rotation += unwrap(point.angle - drag.lastAngle);
     drag.lastAngle = point.angle;
@@ -478,11 +347,11 @@
     const svg = el('disk');
     svg.addEventListener('pointerdown', event => {
       if (!current || drag || event.button !== 0 || event.isPrimary === false) return;
-      const point = pointerCoordinates(event);
+      const point = pointerCoordinates(el('disk'), event);
       if (!point || point.radius < INNER_RADIUS - RING_WIDTH / 2 || point.radius > INNER_RADIUS + RING_WIDTH / 2) return;
       event.preventDefault();
       alignDisk(true);
-      drag = {id: event.pointerId, lastAngle: point.angle, rotation: visibleRotation, startX: event.clientX, startY: event.clientY, moved: false};
+      drag = {id: event.pointerId, lastAngle: point.angle, rotation: rotation.angle, startX: event.clientX, startY: event.clientY, moved: false};
       svg.setPointerCapture(event.pointerId);
     });
     svg.addEventListener('pointermove', progressDrag);
@@ -503,7 +372,7 @@
     svg.addEventListener('lostpointercapture', cancel);
     el('disk-outer').addEventListener('click', event => {
       if (!current || drag) return;
-      const point = pointerCoordinates(event);
+      const point = pointerCoordinates(el('disk'), event);
       if (point && point.radius >= OUTER_RADIUS - RING_WIDTH / 2 && point.radius <= OUTER_RADIUS + RING_WIDTH / 2) selectSector(point.angle);
     });
     el('disk-select').addEventListener('change', () => {
@@ -560,20 +429,8 @@
     renderSelection();
   }
 
-  async function copy() {
-    if (!current) return;
-    const value = current.result.output;
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error();
-      await navigator.clipboard.writeText(value);
-      setStatus(current?.result.output === value ? 'Risultato copiato.' : 'Il risultato precedente è stato copiato.');
-    } catch {
-      if (current) {
-        el('output').focus();
-        el('output').select();
-        setStatus('Copia automatica non disponibile. Il risultato è selezionato: copialo manualmente.');
-      }
-    }
+  function copy() {
+    if (current) SteganoCryptoUI.copyOutput(el('output'), current.result.output, () => current?.result.output, setStatus);
   }
   function transfer() {
     if (!current) return;

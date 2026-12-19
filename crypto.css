@@ -110,26 +110,26 @@
   touch-action: none;
   user-select: none;
 }
-#crypto-disk text { font-family: monospace; pointer-events: none; unicode-bidi: isolate; }
+#crypto-disk text, #vigenere-panel .crypto-disk text { font-family: monospace; pointer-events: none; unicode-bidi: isolate; }
 #crypto-disk-outer { color: #8ee5da; cursor: pointer; }
 #crypto-disk-inner { color: #ffd166; cursor: grab; }
 #crypto-disk-inner:active { cursor: grabbing; }
 #crypto-disk-outer .crypto-ring-base { stroke: #214750; }
 #crypto-disk-inner .crypto-ring-base { stroke: #51432b; }
-#crypto-disk .crypto-sector-tick { stroke: #8b9ca8; stroke-width: 1; pointer-events: none; }
-#crypto-disk .crypto-sector-text { fill: currentColor; }
-#crypto-disk .crypto-sector-marker { fill: transparent; stroke: transparent; pointer-events: none; }
-#crypto-disk [data-selected="true"] .crypto-sector-marker {
+#crypto-disk .crypto-sector-tick, #vigenere-panel .crypto-sector-tick { stroke: #8b9ca8; stroke-width: 1; pointer-events: none; }
+#crypto-disk .crypto-sector-text, #vigenere-panel .crypto-sector-text { fill: currentColor; }
+#crypto-disk .crypto-sector-marker, #vigenere-panel .crypto-sector-marker { fill: transparent; stroke: transparent; pointer-events: none; }
+#crypto-disk [data-selected="true"] .crypto-sector-marker, #vigenere-panel [data-selected="true"] .crypto-sector-marker {
   fill: #101923;
   stroke: #ffd166;
   stroke-width: 2;
 }
-#crypto-disk [data-selected="true"] .crypto-sector-text { font-weight: bold; fill: #fff; }
-#crypto-disk .crypto-disk-center { fill: #101923; stroke: #63798a; stroke-width: 1.5; pointer-events: none; }
-#crypto-disk .crypto-disk-center-key { font-weight: bold; font-size: 26px; fill: #ffd166; }
-#crypto-disk-mode { fill: #b7c9d7; font-size: 16px; }
-#crypto-disk-pair { fill: #e6eef6; font-size: 17px; }
-#crypto-disk-ray { stroke: #ffd166; stroke-width: 1.5; stroke-dasharray: 4 5; pointer-events: none; opacity: .8; }
+#crypto-disk [data-selected="true"] .crypto-sector-text, #vigenere-panel [data-selected="true"] .crypto-sector-text { font-weight: bold; fill: #fff; }
+#crypto-disk .crypto-disk-center, #vigenere-panel .crypto-disk-center { fill: #101923; stroke: #63798a; stroke-width: 1.5; pointer-events: none; }
+#crypto-disk .crypto-disk-center-key, #vigenere-panel .crypto-disk-center-key { font-weight: bold; font-size: 26px; fill: #ffd166; }
+#crypto-disk-mode, #vigenere-panel .crypto-disk-mode { fill: #b7c9d7; font-size: 16px; }
+#crypto-disk-pair, #vigenere-panel .crypto-disk-pair { fill: #e6eef6; font-size: 17px; }
+#crypto-disk-ray, #vigenere-panel .crypto-disk-ray { stroke: #ffd166; stroke-width: 1.5; stroke-dasharray: 4 5; pointer-events: none; opacity: .8; }
 #crypto-disk-motion { color: #ffd166; }
 #crypto-disk-select { min-width: 0; max-width: 100%; }
 #crypto-disk-view .crypto-actions { align-items: end; justify-content: center; }
@@ -204,3 +204,156 @@
 }
 #cryptography select, #cryptography input:not([type="radio"]) { min-height: 44px; }
 #cryptography button, .lab-navigation button { border-color: #8194a2; }
+
+#cryptography .crypto-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+#crypto-tabs { margin: 0; }
+@media (max-width: 480px) { #cryptography .crypto-panel { gap: .65rem; } }
+
+#vigenere-panel .vigenere-key-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+#vigenere-panel :is(#vigenere-size,#vigenere-period) {
+  color: #8ee5da;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  padding: .5rem 0;
+}
+#vigenere-panel #vigenere-key { border-color: #c3a158; }
+#vigenere-panel #vigenere-key[aria-invalid="true"] { border-color: #ffb3a7; }
+#vigenere-panel #vigenere-input-label { color: #8ee5da; }
+#vigenere-panel #vigenere-output-label { color: #a4e6b5; }
+#vigenere-panel #vigenere-output { border-color: #76b98a; }
+#vigenere-panel :is(#vigenere-input-count,#vigenere-summary) { display: block; font-variant-numeric: tabular-nums; margin: .5rem 0; }
+#vigenere-panel #vigenere-action-status { color: #ffd166; overflow-wrap: anywhere; }
+#vigenere-panel #vigenere-action-status:empty { margin: 0; }
+#vigenere-panel .vigenere-key-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+#vigenere-panel .vigenere-key-chip { color: #ffd166; font-family: monospace; min-width: 44px; }
+#vigenere-panel .vigenere-key-chip[aria-pressed="true"] { outline: 2px solid #ffd166; outline-offset: -2px; background: #3b4e56; font-weight: bold; }
+#vigenere-panel .vigenere-page-controls { margin-top: .5rem; align-items: end; }
+@media (max-width: 480px) { #vigenere-panel .vigenere-key-controls { grid-template-columns: minmax(0,1fr); } }
+#vigenere-alignment { width: max-content; min-width: 100%; }
+#vigenere-alignment :is(th,td) { text-align: center; padding: .25rem; min-width: 44px; }
+#vigenere-alignment th[scope="row"] { position: sticky; left: 0; z-index: 1; background: #1b2937; text-align:left; }
+#vigenere-alignment td { font-family: monospace; cursor: pointer; }
+#vigenere-alignment button { min-width: 44px; padding: .2rem .35rem; }
+#vigenere-alignment td[data-selected="true"], #vigenere-alignment button[aria-pressed="true"] { background: #3b4e56; outline: 2px solid #ffd166; outline-offset: -2px; font-weight: bold; }
+#vigenere-alignment .vigenere-key-row td { color: #ffd166; }
+#vigenere-alignment .vigenere-input-row td { color: #8ee5da; }
+#vigenere-alignment .vigenere-output-row td { color: #a4e6b5; }
+#vigenere-panel .vigenere-trace-pair { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
+#vigenere-panel .vigenere-trace-pair > div:nth-child(2) strong { color: #ffd166; }
+#vigenere-panel .vigenere-trace-pair > div:last-child strong { color: #a4e6b5; }
+#vigenere-panel #vigenere-position { max-width: 12rem; width: 100%; }
+#vigenere-table-wrap { max-height: 28rem; overflow: auto; margin: .65rem 0; }
+#vigenere-table { width: max-content; min-width: 100%; }
+#vigenere-table caption { color: #b7c9d7; text-align: left; padding: .35rem; font-size: .85rem; }
+#vigenere-table :is(th,td) { text-align: center; padding: .1rem; }
+#vigenere-table thead th { position: sticky; top: 0; z-index: 2; background: #1b2937; }
+#vigenere-table th[scope="row"] { position: sticky; left: 0; z-index: 1; background: #1b2937; }
+#vigenere-table thead th:first-child { left: 0; z-index: 3; }
+#vigenere-table button { font: .9rem monospace; min-width: 44px; padding: .2rem .3rem; }
+#vigenere-table th button { display: grid; justify-items: center; gap: .1rem; }
+#vigenere-table th button small { font-size: .7rem; }
+#vigenere-table th[scope="row"] button { color: #ffd166; }
+#vigenere-table th[scope="col"] button { color: #8ee5da; }
+#vigenere-table td button { color: #a4e6b5; }
+#vigenere-table [data-row-active="true"], #vigenere-table [data-col-active="true"] { background: #31424d; }
+#vigenere-table button[aria-pressed="true"] { outline: 2px solid #ffd166; outline-offset: -2px; background: #40545d; color: #fff; font-weight: bold; }
+#vigenere-table-range { width:100%; }
+/* I dischi Vigenère condividono la geometria e le classi dei settori di Cesare. */
+#vigenere-panel .crypto-disk { display:block;width:100%;max-width:480px;height:auto;margin:auto;user-select:none; }
+#vigenere-panel .crypto-disk-outer { color:#8ee5da;cursor:pointer; }
+#vigenere-panel .crypto-disk-inner { color:#a4e6b5;cursor:pointer; }
+#vigenere-panel .crypto-disk-outer .crypto-ring-base { stroke:#214750; }
+#vigenere-panel .crypto-disk-inner .crypto-ring-base { stroke:#285442; }
+#vigenere-panel .crypto-disk-legend span:last-child { color:#a4e6b5; }
+#vigenere-panel #vigenere-disks-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.75rem; }
+#vigenere-panel .vigenere-disk-card { min-width:0;border:1px solid #63798a;border-radius:8px;padding:.5rem;background:#101923; }
+#vigenere-panel .vigenere-disk-card[data-active="true"] { outline:2px solid #ffd166;outline-offset:-2px; }
+#vigenere-panel .vigenere-disk-card button { width:100%;font-weight:600; }
+#vigenere-panel .vigenere-disk-card .disk-card-status { color:#ffd166;text-align:center;min-height:1.5rem;margin:.25rem 0; }
+#vigenere-panel :is(#vigenere-dynamic-mode,#vigenere-multiple-mode)[aria-pressed="true"] { outline:2px solid #ffd166;outline-offset:-2px;background:#245a62;font-weight:bold; }
+#vigenere-panel #vigenere-disk-motion { color:#ffd166;text-align:center; }
+#vigenere-panel .crypto-table-scroll { contain: layout paint; }
+/* Le finestre ampie hanno larghezze stabili anche se cambiano gli indici. */
+#vigenere-table[data-windowed="true"] { table-layout: fixed; width: calc(var(--vigenere-columns) * 5rem); min-width: 0; }
+#vigenere-table[data-windowed="true"] button { width: 100%; }
+#vigenere-alignment[data-windowed="true"] { table-layout: fixed; width: calc(var(--vigenere-columns) * 8.5rem); min-width: 0; }
+#vigenere-panel .crypto-editors { contain: layout; }
+#vigenere-panel .crypto-editors textarea { contain: layout paint; }
+
+#vigenere-panel .crypto-editors textarea { contain: strict; height: 9.5rem; }
+#vigenere-disks-view > .crypto-actions { justify-content:center; align-items:end; }
+/* La tavola ampia ha un riquadro di dimensioni prevedibili anche fuori schermo. */
+#vigenere-table-wrap:has(#vigenere-table[data-windowed="true"]) {
+  height: min(28rem, calc(var(--vigenere-rows) * 3.15rem + 2rem));
+  content-visibility: auto;
+  contain-intrinsic-size: auto 28rem;
+}
+
+/* Vista estesa della stessa tavola, senza duplicare celle o selezioni. */
+#vigenere-table-dialog {
+  width: calc(100vw - 1rem);
+  height: calc(100dvh - 1rem);
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 1rem);
+  padding: .5rem;
+  overflow: hidden;
+}
+#vigenere-table-dialog[open] { display: flex; }
+#vigenere-table-dialog #vigenere-table-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: .5rem;
+  border: 0;
+}
+#vigenere-table-dialog .crypto-heading { margin-bottom: .15rem; }
+#vigenere-table-dialog .crypto-hint { margin: .2rem 0; }
+#vigenere-table-dialog #vigenere-table-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#vigenere-table-dialog #vigenere-table-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  margin: .35rem 0;
+  content-visibility: visible;
+}
+#vigenere-table-dialog #vigenere-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: var(--expanded-table-min-width, 0px);
+}
+#vigenere-table-dialog #vigenere-table caption { padding: .15rem 0; }
+#vigenere-table-dialog #vigenere-table :is(th,td) {
+  padding: 1px;
+  border-bottom: 0;
+  font-size: var(--expanded-table-font, .75rem);
+}
+#vigenere-table-dialog #vigenere-table button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .16em;
+  width: 100%;
+  min-width: 0;
+  height: var(--expanded-table-row, 22px);
+  min-height: 0;
+  padding: 0;
+  font-size: var(--expanded-table-font, .75rem);
+  line-height: 1;
+  border-radius: 3px;
+}
+#vigenere-table-dialog #vigenere-table th button small { font-size: .73em; }
+#vigenere-table-dialog #vigenere-table-pages { flex: 0 0 auto; margin: 0; }

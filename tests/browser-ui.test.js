@@ -12,7 +12,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'steganolab-ui-'));
 const browserPath = process.env.BROWSER || 'google-chrome';
 const requests = [];
 let browser, timer, finished = false, stderr = '';
-const types = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.md': 'text/plain; charset=utf-8'};
+const types = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.pdf': 'application/pdf', '.md': 'text/plain; charset=utf-8'};
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');

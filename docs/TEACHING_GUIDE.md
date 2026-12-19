@@ -1,4 +1,4 @@
-# Guida didattica — SteganoLab 1.0.0
+# Guida didattica — SteganoLab 1.1.0
 
 Destinatari: liceo, anche senza programmazione. Durata indicativa: 60–90 minuti. Le missioni sono sintetiche e pubbliche, non prove protette. Non usare dati personali o riservati: il protocollo LSB di SteganoLab è privo di cifratura e autenticazione.
 
@@ -78,3 +78,14 @@ Dal menu dei laboratori selezionare Crittografia. Il banco è utilizzabile anche
 4. Confrontare le politiche dei caratteri estranei su un testo misto di minuscole, spazi e punteggiatura. Far motivare la perdita di informazione con Scarta o con la conversione in maiuscolo.
 
 Valutare la capacità di calcolare gli indici, distinguere il segno della decifratura, leggere la tabella e giustificare la reversibilità. Discutere il ruolo differente della crittografia e della steganografia. Cesare è un algoritmo storico a sole N chiavi effettive e non offre sicurezza moderna. Usare esclusivamente messaggi sintetici; il tutor IA separato conosce soltanto le osservazioni che lo studente gli comunica.
+
+## Crittografia — cifrario di Vigenère
+
+Selezionare Vigenère nel laboratorio Crittografia. Obiettivo: osservare la sostituzione polialfabetica come successione periodica di cifrari di Cesare, distinguendo indice nell’alfabeto, posizione nella chiave e posizione nel messaggio.
+
+1. Usare D con alfabeto A–Z e confrontare il risultato con Cesare 3. Chiedere di motivare l’equivalenza.
+2. Cifrare venti A con ALGORITMIA. Alternare disco dinamico e dischi multipli e individuare le dieci posizioni, le lettere ripetute e la ripartenza del periodo.
+3. Provare SOLE e CIAO MONDO. Chiedere quale posizione della chiave usa M dopo lo spazio, quindi ripetere includendo lo spazio nell’alfabeto. Confrontare preserve e drop e verificare il round trip.
+4. Usare la Tabula Recta per cifrare C con S e decifrare U con S. Spiegare perché la cella resta U e la colonna in chiaro è C. Verificare con il disco e il calcolo modulare.
+
+Chiedere di spiegare la differenza tra sostituzione monoalfabetica e polialfabetica. La chiave periodica offre una resistenza limitata; usare testi sintetici e discutere i limiti storici del cifrario.

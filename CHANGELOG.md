@@ -1,6 +1,11 @@
 # Changelog
 
-## In sviluppo
+## 1.1.0 — Cifrario di Vigenère
+- Dispense di steganografia e crittografia scaricabili dalla barra degli strumenti e dalla guida.
+- Sottoschede crittografiche con stato indipendente.
+- Chiave periodica su alfabeti ordinati personalizzati, trasformazione live, traccia e allineamento.
+- Tabula Recta canonica interattiva con vista estesa adattiva, disco dinamico e dischi multipli per posizione, con finestre per chiavi e alfabeti ampi.
+- Riutilizzo della geometria e delle animazioni di Cesare, nuovi test e documentazione didattica.
 - Riordinato il banco di estrazione: riepilogo sempre visibile, comandi di decodifica e risultato sopra il dettaglio espandibile dei bit.
 
 ## 1.0.0 — Laboratorio di crittografia

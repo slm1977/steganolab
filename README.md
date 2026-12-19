@@ -1,4 +1,4 @@
-# SteganoLab 1.0.0
+# SteganoLab 1.1.0
 
 [Apri SteganoLab online](https://steganolab.netlify.app/) · [Guida](https://steganolab.netlify.app/guide.html) · [Documentazione IA](https://steganolab.netlify.app/ai-knowledge.html)
 
@@ -22,7 +22,7 @@ La raccolta è limitata a 65.536 bit; la schermata ne mostra in anteprima i prim
 
 ## Crittografia — Cifrario di Cesare
 
-All’avvio è visibile **Steganografia → Steganalizzare**. Premi **Crittografia** per aprire il banco di Cesare, anche senza immagini. Tornando a Steganografia ritrovi la sottoscheda e il lavoro della sessione.
+All’avvio è visibile **Steganografia → Steganalizzare**. Premi **Crittografia** per aprire il banco di Cesare, anche senza immagini. Le sottoschede Cesare e Vigenère conservano ciascuna il proprio lavoro. Tornando a un laboratorio ritrovi l’ultima sottoscheda attiva e lo stato della sessione.
 
 - L'esempio iniziale cifra `CIAO MONDO` in `FLDR PRQGR` con A–Z e chiave 3. **Usa risultato come ingresso e inverti modalità** permette di verificare la decifratura.
 - Scegli un alfabeto latino, italiano, numerico, binario o alfanumerico, oppure componi una sequenza ordinata di 2–256 punti di codice distinti. Maiuscole/minuscole, ordine e spazi sono significativi. Inverti e Mescola permettono di esplorare l'effetto dell'ordine.
@@ -30,6 +30,18 @@ All’avvio è visibile **Steganografia → Steganalizzare**. Premi **Crittograf
 - Il risultato si aggiorna automaticamente, con caratteri estranei conservati per impostazione iniziale. La politica Scarta e la conversione esplicita in maiuscolo possono perdere informazione.
 - Trascina l'anello interno del disco o modifica la chiave con i controlli accessibili da tastiera. La tabella e l'esplorazione mostrano coppie, indici, modulo, codici Unicode e byte UTF-8. Con più di 36 simboli il disco usa tacche e la tabella mostra tutti i dettagli.
 - Il banco accetta fino a 16.384 punti di codice per messaggio ed elabora i dati localmente, in memoria nella sessione, senza persistenza. Cesare è un cifrario storico a sostituzione, inadatto a comunicazioni riservate. Le due attività didattiche sono indipendenti.
+
+## Crittografia — Cifrario di Vigenère
+
+Seleziona **Cifrario di Vigenère** in Crittografia. L’esempio iniziale usa A–Z, parola chiave `SOLE` e testo `CIAO MONDO`, che diventa `UWLS ECYHG`.
+
+- L’alfabeto ordinato e i preset sono gli stessi di Cesare. La parola chiave contiene da 1 a 256 punti di codice dell’alfabeto, anche ripetuti. Uno spazio nella chiave è significativo se appartiene all’alfabeto.
+- Ogni simbolo utile del messaggio consuma una posizione della chiave periodica. Gli estranei, mantenuti o scartati secondo la politica selezionata, non fanno avanzare il periodo. Con uno spazio nell’alfabeto, esso viene trasformato normalmente.
+- L’allineamento mostra ingresso, chiave, spostamento e uscita. Seleziona un carattere o raggiungi una qualsiasi posizione del messaggio tramite il campo numerico. La Tabula Recta mostra la relazione fra riga della chiave, colonna in chiaro e cella cifrata, anche in decifratura. Con **Ingrandisci tavola** puoi aprire una vista a tutto schermo adattata alle dimensioni disponibili e ripristinare il pannello al termine. Sugli schermi stretti e con alfabeti ampi restano disponibili lo scorrimento locale e le finestre della matrice.
+- Il disco dinamico ruota automaticamente seguendo la posizione corrente. La vista dischi multipli rappresenta ogni posizione della parola chiave, anche quando due simboli coincidono. Le posizioni sono navigabili a pagine; gli alfabeti ampi usano tacche e una tavola a finestra.
+- Usa i chip, la tavola e i dischi per esplorare esempi indipendenti mantenendo l’output e la posizione salvata nel messaggio. Con **Usa risultato come ingresso e inverti modalità** verifica il round trip.
+
+Con la chiave `D` l’algoritmo equivale a Cesare con chiave 3. Con `ALGORITMIA` e venti lettere A, si ottiene `ALGORITMIAALGORITMIA`, con dieci posizioni di disco in ciascun periodo. Vigenère è un cifrario storico a chiave periodica, inadatto alla protezione di comunicazioni riservate. Il limite del banco è 16.384 punti di codice per messaggio.
 
 ## Formati e limiti
 
@@ -60,6 +72,7 @@ Su **Transformers.js · GPU** puoi scegliere la variante ONNX `q4` o `q4f16`. La
 Apri **Model Manager · Cache e memoria** per vedere i file dei modelli Hugging Face nelle cache WebLLM e Transformers.js. Il pannello somma i byte dei file leggibili, anche se il download è parziale. Le dimensioni escludono lo spazio aggiuntivo usato dal browser per la gestione della cache. Lo stato RAM o GPU si riferisce al modello caricato nella scheda corrente, senza misurarne la memoria effettiva. Scaricalo dalla memoria prima di usare **Elimina dalla cache**. L’eliminazione riguarda i file del modello selezionato. Le librerie WASM di WebLLM restano disponibili per gli altri modelli. Il pannello accede solo a Cache Storage per l’origine corrente (protocollo, host e porta) nel profilo in uso.
 
 - [Guida per studenti](guide.html) · [Guida didattica per il docente](docs/TEACHING_GUIDE.md)
+- [Dispense di steganografia e crittografia (PDF)](docs/steganografia_e_crittografia.pdf)
 - [Specifica tecnica](docs/TECHNICAL_SPECIFICATION.md) · [Codec e dipendenza Pako](vendor/README.md)
 - [Istruzioni per il tutor separato](agent/STEGANOLAB_AGENT.md) · [Changelog](CHANGELOG.md)
 
@@ -70,13 +83,14 @@ Dalla cartella del progetto, con Node.js:
 ```sh
 node tests/core.test.js
 node tests/crypto-core.test.js
+node tests/vigenere-core.test.js
 node tests/png-codec.test.js
 node tests/functiongemma.test.mjs
 node tests/browser-ui.test.js
 node tests/fixtures/browser-smoke.js
 ```
 
-Il test codec richiede anche ImageMagick `convert` nel PATH e le fixture PNG in [tests/fixtures](tests/fixtures); confronta l'output con un decoder indipendente. Il test UI richiede Google Chrome nel PATH; per Chromium o un altro percorso compatibile usa, ad esempio, `BROWSER=/usr/bin/chromium node tests/browser-ui.test.js`. Avvia un server loopback e un profilo temporanei, con scenari automatizzati nel browser. Lo smoke test richiede Firefox nel PATH e verifica il codec. I test di Cesare verificano i vettori della specifica, le proprietà del motore, la navigazione, il mapping, la geometria del disco e le prestazioni nel browser. Nessuno richiede pacchetti npm.
+Il test codec richiede anche ImageMagick `convert` nel PATH e le fixture PNG in [tests/fixtures](tests/fixtures); confronta l'output con un decoder indipendente. Il test UI richiede Google Chrome nel PATH; per Chromium o un altro percorso compatibile usa, ad esempio, `BROWSER=/usr/bin/chromium node tests/browser-ui.test.js`. Avvia un server loopback e un profilo temporanei, con scenari automatizzati nel browser. Lo smoke test richiede Firefox nel PATH e verifica il codec. I test di Cesare e Vigenère verificano i vettori delle specifiche, le proprietà dei motori, la navigazione, mapping e tracce, la tavola canonica, la geometria dei dischi e le prestazioni nel browser. Nessuno richiede pacchetti npm.
 
 I test automatici non sostituiscono la verifica manuale nel browser: carica RGB e RGBA, ispeziona anche pixel trasparenti, genera e scarica un reperto, ricaricalo e controlla i valori; prova anche esportazione dei piani, navigazione e visualizzazione.
 

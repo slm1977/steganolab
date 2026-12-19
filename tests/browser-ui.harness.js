@@ -70,12 +70,12 @@
     equal($('status').textContent, 'Missione avviata', 'stato iniziale'); equal($('canvas').width, 32, 'larghezza missione');
     assert(!$('analysis').hidden && $('encoder').hidden, 'scheda iniziale');
     includes(d.title, 'crittografia', 'titolo laboratorio');
-    equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent).softwareVersion, '1.0.0', 'versione JSON-LD'); includes($('brief').textContent, 'Sella', 'descrizione');
+    equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent).softwareVersion, '1.1.0', 'versione JSON-LD'); includes($('brief').textContent, 'Sella', 'descrizione');
     const links = [...d.querySelectorAll('script[src],link[rel=stylesheet]')].filter(el => !el.getAttribute('src')?.startsWith('/hook'));
     assert(links.length >= 5, 'risorse mancanti');
     for (const el of links) { const raw = el.getAttribute('src') || el.getAttribute('href'); assert(!/^(\/|[a-z]+:)/i.test(raw), 'URL non relativo: ' + raw); }
     const loaded = w.performance.getEntriesByType('resource').map(e => new URL(e.name).pathname);
-    for (const path of ['/deploy/style.css', '/deploy/crypto.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js', '/deploy/crypto-core.js', '/deploy/crypto-ui.js']) assert(loaded.includes(path), 'risorsa non caricata: ' + path);
+    for (const path of ['/deploy/style.css', '/deploy/crypto.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js', '/deploy/crypto-core.js', '/deploy/crypto-shared-ui.js', '/deploy/crypto-ui.js', '/deploy/vigenere-ui.js']) assert(loaded.includes(path), 'risorsa non caricata: ' + path);
     for (const entry of w.performance.getEntriesByType('resource')) equal(new URL(entry.name).origin, location.origin, 'risorsa esterna');
   });
 
@@ -113,6 +113,260 @@
     click('fit'); const fitWidth = parseFloat($('canvas').style.width);
     click('lab-cryptography'); frame.style.width = '1200px'; await wait(() => w.innerWidth === 1200, 'resize desktop nascosto');
     click('lab-steganography'); assert(parseFloat($('canvas').style.width) > fitWidth, 'autoFit al ritorno');
+  });
+
+  await scenario('Crittografia: sottoschede, tastiera e ritorno al pannello attivo', async () => {
+    click('lab-cryptography');
+    assert(!$('caesar-panel').hidden && $('vigenere-panel').hidden, 'Cesare iniziale');
+    set('crypto-input','TEST'); set('crypto-key',5);
+    $('tab-caesar').focus();
+    $('tab-caesar').dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}));
+    assert($('caesar-panel').hidden && !$('vigenere-panel').hidden, 'Vigenère visibile');
+    equal(d.activeElement,$('tab-vigenere'),'focus sottoscheda');
+    equal($('tab-vigenere').getAttribute('aria-selected'),'true','ARIA');
+    click('lab-steganography'); click('lab-cryptography');
+    assert(!$('vigenere-panel').hidden && $('caesar-panel').hidden,'ultima sottoscheda ripristinata');
+    click('tab-caesar'); equal($('crypto-input').value,'TEST','stato Cesare conservato'); equal($('crypto-key').value,'5','chiave conservata');
+  });
+
+  await scenario('Vigenère: default, chiave periodica, preset, inversione e stato', async () => {
+    mode('manual'); click('lab-cryptography'); click('tab-vigenere');
+    equal($('vigenere-key').value,'SOLE','default chiave');
+    equal($('vigenere-output').value,'UWLS ECYHG','V01');
+    equal($('vigenere-key-chips').children.length,4,'quattro posizioni');
+    click('vigenere-transfer'); equal($('vigenere-output').value,'CIAO MONDO','V02');
+    equal($('vigenere-key').value,'SOLE','chiave conservata');
+    d.querySelector('[name="vigenere-operation"][value="encrypt"]').click();
+    equal($('vigenere-input').value,'UWLS ECYHG','cambio modo conserva testo');
+    set('vigenere-key','BC'); set('vigenere-input','A!A A'); equal($('vigenere-output').value,'B!C B','V05');
+    set('vigenere-policy','drop','change'); equal($('vigenere-output').value,'BCB','V06');
+    w.confirm=()=>false; click('vigenere-transfer'); equal($('vigenere-input').value,'A!A A','annulla perdita');
+    w.confirm=()=>true; click('vigenere-transfer'); equal($('vigenere-output').value,'AAA','V07');
+    click('tab-caesar'); equal($('crypto-output').value,'FLDR PRQGR','Cesare indipendente');
+    set('crypto-key',9); click('tab-vigenere'); equal($('vigenere-key').value,'BC','chiave Vigenère indipendente');
+    click('lab-steganography'); click('lab-cryptography'); assert(!$('vigenere-panel').hidden,'ritorno Vigenère');
+    equal($('vigenere-output').value,'AAA','risultato conservato');
+    set('vigenere-preset','binary','change'); equal($('vigenere-key').value,'BC','preset non muta chiave');
+    assert($('vigenere-key').getAttribute('aria-invalid')==='true','keyword invalida');
+    equal($('vigenere-output').value,'','risultato svuotato');
+  });
+
+  await scenario('Vigenère: Unicode, spazi, invalidità, limite e copia', async () => {
+    click('lab-cryptography'); click('tab-vigenere');
+    set('vigenere-alphabet','AÈ😀'); set('vigenere-key','È😀'); set('vigenere-input','AÈ😀');
+    equal($('vigenere-output').value,'ÈAA','V13');
+    set('vigenere-alphabet','Aבג');set('vigenere-key','ב');set('vigenere-input','גA');
+    equal($('vigenere-output').value,'Aב','simboli RTL');
+    includes($('vigenere-dynamic-host').querySelector('.crypto-disk-pair').textContent,'\u2068ג\u2069','isolamento bidirezionale SVG');
+
+    set('vigenere-alphabet','AB '); set('vigenere-key',' B'); set('vigenere-input','A B');
+    equal($('vigenere-output').value,' AA','V14');
+    set('vigenere-key',' B\n'); equal($('vigenere-output').value,'','newline chiave invalida');
+    includes($('vigenere-key-error').textContent,'posizione 3','posizione errore');
+    set('vigenere-key','B'.repeat(257)); assert($('vigenere-copy').disabled,'limite chiave');
+    set('vigenere-key','B'.repeat(256)); assert(!$('vigenere-copy').disabled,'256 simboli validi');
+    set('vigenere-input','😀'.repeat(16385)); assert($('vigenere-transfer').disabled,'limite messaggio');
+    equal($('vigenere-input').value.length,32770,'testo non troncato');
+    click('vigenere-clear'); assert(!$('vigenere-key-view').hidden,'messaggio vuoto valido');
+    w.confirm=()=>true; click('vigenere-reset'); equal($('vigenere-output').value,'UWLS ECYHG','reset');
+    let copied='';
+    Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
+    click('vigenere-copy'); await wait(()=>$('vigenere-action-status').textContent==='Risultato copiato.','copia'); equal(copied,'UWLS ECYHG','clipboard');
+    w.navigator.clipboard.writeText=async()=>{throw Error('negata');};
+    click('vigenere-copy'); await wait(()=>$('vigenere-action-status').textContent.includes('manualmente'),'fallback');
+    equal($('vigenere-output').selectionEnd,$('vigenere-output').value.length,'output selezionato');
+    assert(d.documentElement.scrollWidth <= w.innerWidth,'nessun overflow mobile');
+  },375);
+
+  await scenario('Vigenère: allineamento, periodo, estranei ed esplorazione indipendente', async () => {
+    click('lab-cryptography'); click('tab-vigenere');
+    equal($('vigenere-formula').textContent,'(2 + 18) mod 26 = 20','C → U');
+    equal($('vigenere-trace-key-position').textContent,'1 / 4','posizione nel periodo');
+    set('vigenere-position',5); equal($('vigenere-trace-key').textContent,'—','spazio non consuma');
+    assert($('vigenere-formula').hidden,'estraneo senza calcolo');
+    set('vigenere-key','BC'); set('vigenere-input','A!A A');
+    const keyRow=$('vigenere-alignment').tBodies[0].rows[1];
+    equal([...keyRow.cells].slice(1).map(cell=>cell.textContent).join('|'),'↻ B · 1|—|C · 2|—|↻ B · 1','allineamento V05');
+    set('vigenere-policy','drop','change'); equal($('vigenere-output').value,'BCB','V06');
+    set('vigenere-position',2); equal($('vigenere-trace-output').textContent,'Scartato','traccia conserva estranei');
+    includes($('vigenere-trace-explanation').textContent,'posizione 2','prossima posizione di chiave');
+    $('vigenere-key-chips').children[0].click(); equal($('vigenere-trace-source').textContent,'Esempio dalla tavola','esempio indipendente');
+    equal($('vigenere-output').value,'BCB','output invariato');
+    click('vigenere-return-to-text'); equal($('vigenere-position').value,'2','posizione conservata');
+    set('vigenere-alphabet','AÈ😀'); set('vigenere-key','È😀'); set('vigenere-input','AÈ😀');
+    set('vigenere-position',3); includes($('vigenere-trace-input-code').textContent,'U+1F600','code point');
+    set('vigenere-alphabet','AB '); set('vigenere-key',' B'); set('vigenere-input','A B'); set('vigenere-position',2);
+    equal($('vigenere-trace-key-position').textContent,'2 / 2','spazio in alfabeto consuma chiave');
+    set('vigenere-alphabet','ABCDEFGHIJKLMNOPQRSTUVWXYZ'); set('vigenere-key','ALGORITMIA'); set('vigenere-input','A'.repeat(20));
+    set('vigenere-position',10); equal($('vigenere-trace-key-position').textContent,'10 / 10','ultimo slot');
+    click('vigenere-next'); equal($('vigenere-trace-key-position').textContent,'1 / 10','ritorno primo slot');
+    set('vigenere-input','A'.repeat(200)); set('vigenere-position',150);
+    equal($('vigenere-position').value,'150','posizione oltre 100');
+    assert($('vigenere-alignment').tHead.rows[0].cells.length<=81,'finestra max 80');
+    set('vigenere-input','A'); equal($('vigenere-position').value,'1','clamp');
+    click('vigenere-clear'); assert($('vigenere-position').disabled&&!$('vigenere-trace').hidden,'esempio su testo vuoto');
+  },375);
+
+  await scenario('Vigenère: Tabula Recta canonica, riga generica e simboli ripetuti', async () => {
+    click('lab-cryptography'); click('tab-vigenere');
+    const cell=(k,p)=>$('vigenere-table').querySelector('[data-row="'+k+'"][data-col="'+p+'"]');
+    equal(cell(18,2).textContent,'U','cella canonica S/C');
+    equal(cell(18,2).getAttribute('aria-pressed'),'true','cella attiva');
+    click('vigenere-transfer'); equal($('vigenere-output').value,'CIAO MONDO','decifratura');
+    equal(cell(18,2).getAttribute('aria-pressed'),'true','stessa cella in decifratura');
+    equal($('vigenere-formula').textContent,'(20 − 18) mod 26 = 2','formula inversa');
+    const text=$('vigenere-output').value;
+    cell(25,2).click(); equal($('vigenere-trace-source').textContent,'Esempio dalla tavola','esempio da cella');
+    includes($('vigenere-trace-explanation').textContent,'non utilizzato nella chiave','shift estraneo');
+    equal($('vigenere-trace-key-position').textContent,'—','nessuna posizione inventata');
+    equal($('vigenere-output').value,text,'tavola non modifica output');
+    click('vigenere-return-to-text');
+    set('vigenere-key','ALGORITMIA'); set('vigenere-input','A'.repeat(20)); set('vigenere-position',10);
+    set('vigenere-table-row',0,'change'); equal($('vigenere-trace-key-position').textContent,'10 / 10','ripetizione conserva slot compatibile');
+    set('vigenere-table-row',8,'change'); equal($('vigenere-trace-key-position').textContent,'—','ripetizione senza posizione');
+    set('vigenere-table-input',2,'change'); equal($('vigenere-trace-input').textContent,'C','selettore accessibile');
+  });
+
+  await scenario('Vigenère: Tabula Recta estesa adattata al viewport', async () => {
+    click('lab-cryptography'); click('tab-vigenere');
+    const table=$('vigenere-table'), wrap=$('vigenere-table-wrap'), dialog=$('vigenere-table-dialog');
+    const output=$('vigenere-output').value, panel=$('vigenere-table-panel');
+    click('vigenere-table-expand');
+    assert(dialog.open && panel.parentElement===dialog, 'vista estesa aperta');
+    const fits=()=>wrap.scrollWidth<=wrap.clientWidth+1&&wrap.scrollHeight<=wrap.clientHeight+1;
+    await wait(fits,'tavola A-Z completa senza scorrimento');
+    equal(table.tBodies[0].rows.length,26,'26 righe');
+    equal(table.tHead.rows[0].cells.length,27,'26 colonne e indice');
+    table.querySelector('[data-row="18"][data-col="2"]').click();
+    equal($('vigenere-output').value,output,'selezione conserva output');
+    click('vigenere-table-expand');
+    assert(!dialog.open&&panel.parentElement===$('vigenere-exploration'),'pannello ripristinato');
+    equal($('vigenere-trace-source').textContent,'Esempio dalla tavola','selezione ripristinata');
+    equal(d.activeElement,$('vigenere-table-expand'),'focus ripristinato');
+    set('vigenere-preset','alphanumeric','change');
+    click('vigenere-table-expand');
+    await wait(fits,'tavola alfanumerica completa');
+    dialog.close(); await wait(()=>panel.parentElement===$('vigenere-exploration'),'chiusura nativa');
+    set('vigenere-preset','latin','change');
+    frame.style.width='375px'; await wait(()=>w.innerWidth===375,'resize mobile');
+    click('vigenere-table-expand');
+    assert(dialog.getBoundingClientRect().width<=w.innerWidth,'dialog contenuto nella viewport');
+    assert(wrap.scrollWidth>wrap.clientWidth,'scorrimento locale su schermo stretto');
+    click('vigenere-table-expand');
+    assert(d.documentElement.scrollWidth<=w.innerWidth,'nessun overflow pagina');
+  });
+
+  await scenario('Vigenère: tavola con alfabeti piccoli e ampi, ultimo indice', async () => {
+    click('lab-cryptography'); click('tab-vigenere');
+    for(const n of [2,21,26,36,37,256]){
+      const alphabet=Array.from({length:n},(_,i)=>String.fromCodePoint(0x4e00+i)).join('');
+      set('vigenere-alphabet',alphabet);set('vigenere-key',alphabet[0]);set('vigenere-input',alphabet[0]);
+      const cells=$('vigenere-table').querySelectorAll('td button');
+      equal(cells.length,n<=36?n*n:256,'finestra N='+n);
+      set('vigenere-table-row',n-1,'change');set('vigenere-table-input',n-1,'change');
+      const final=$('vigenere-table').querySelector('[data-row="'+(n-1)+'"][data-col="'+(n-1)+'"]');
+      assert(final&&final.getAttribute('aria-pressed')==='true','ultimo indice selezionabile N='+n);
+      assert(d.documentElement.scrollWidth<=w.innerWidth,'nessun overflow N='+n);
+    }
+    set('vigenere-key','');assert($('vigenere-table-view').hidden,'tavola invalida');
+  },375);
+
+  await scenario('Vigenère: disco dinamico, geometria, verso, sospensione e snap', async () => {
+    click('lab-cryptography'); click('tab-vigenere');
+    const svg=$('vigenere-dynamic-host').querySelector('svg');
+    function aligned(input,output){
+      function center(ring,index){
+        const marker=svg.querySelector('[data-ring="'+ring+'"] [data-index="'+index+'"] .crypto-sector-marker');
+        return new w.DOMPoint(Number(marker.getAttribute('cx')),Number(marker.getAttribute('cy'))).matrixTransform(marker.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse());
+      }
+      const a=center('outer',input),b=center('inner',output);
+      const x=Math.atan2(a.x-240,240-a.y),y=Math.atan2(b.x-240,240-b.y);
+      assert(Math.abs(Math.sin(x-y))<.00001&&Math.cos(x-y)>.99999,'allineamento geometrico');
+    }
+    aligned(2,20);
+    set('vigenere-position',2); await wait(()=>svg.dataset.moving==='false','snap posizione 2'); aligned(8,22);
+    set('vigenere-position',5); assert(svg.querySelectorAll('[data-selected="true"]').length===0,'spazio nessuna coppia');
+    includes($('vigenere-disk-status').textContent,'chiave non avanza','riferimento estraneo');
+    set('vigenere-position',1); click('vigenere-transfer'); await wait(()=>svg.dataset.moving==='false','snap decifratura'); aligned(20,2);
+    set('vigenere-position',2); click('tab-caesar'); assert(svg.dataset.moving==='false','animazione sospesa');
+    click('tab-vigenere'); await wait(()=>svg.dataset.moving==='false','ritorno');
+    aligned(22,8);
+    const key=$('vigenere-key').value;
+    set('vigenere-disk-position',1,'change'); set('vigenere-disk-input',20,'change');
+    equal($('vigenere-key').value,key,'esplorazione conserva chiave');
+    equal($('vigenere-trace-source').textContent,'Esempio dalla tavola','selezione indipendente');
+    await wait(()=>svg.dataset.moving==='false','snap esempio'); aligned(20,2);
+  });
+
+  await scenario('Vigenère: dieci dischi ALGORITMIA, duplicati e paginazione', async () => {
+    click('lab-cryptography');click('tab-vigenere');
+    set('vigenere-key','ALGORITMIA');set('vigenere-input','A'.repeat(20));
+    equal($('vigenere-output').value,'ALGORITMIAALGORITMIA','V09');
+    click('vigenere-multiple-mode');
+    const grid=$('vigenere-disks-grid');
+    equal(grid.children.length,8,'finestra max 8 dischi');
+    equal(grid.querySelector('[data-position="0"]').dataset.active,'true','primo disco attivo');
+    set('vigenere-position',6);equal(grid.querySelector('[data-position="5"]').dataset.active,'true','prima I');
+    set('vigenere-position',9);equal(grid.children.length,2,'ultima pagina');
+    equal(grid.querySelector('[data-position="8"]').dataset.active,'true','seconda I separata');
+    set('vigenere-position',10);equal(grid.querySelector('[data-position="9"]').dataset.active,'true','seconda A separata');
+    click('vigenere-next');equal(grid.querySelector('[data-position="0"]').dataset.active,'true','ciclo torna al primo disco');
+    click('vigenere-disks-next');equal(grid.children.length,2,'pagina manuale');
+    set('vigenere-position',2);equal(grid.children.length,2,'esplorazione manuale preservata');
+    click('vigenere-disk-active');assert(grid.querySelector('[data-position="1"]').dataset.active==='true','vai al disco attivo');
+    grid.querySelector('[data-position="3"] button').click();
+    equal($('vigenere-trace-source').textContent,'Esempio dalla tavola','click card');
+    equal($('vigenere-key').value,'ALGORITMIA','chiave invariata');
+    equal($('vigenere-output').value,'ALGORITMIAALGORITMIA','output invariato');
+    click('vigenere-return-to-text');click('vigenere-dynamic-mode');equal($('vigenere-position').value,'2','modalità conserva selezione');
+    set('vigenere-alphabet',Array.from({length:256},(_,i)=>String.fromCodePoint(0x4e00+i)).join(''));
+    set('vigenere-key',$('vigenere-alphabet').value);
+    set('vigenere-input',$('vigenere-alphabet').value);
+    click('vigenere-multiple-mode');set('vigenere-position',256);
+    assert(grid.children.length<=2,'finestra ridotta N ampio');
+    assert(grid.querySelector('[data-position="255"][data-active="true"]'),'ultimo disco accessibile');
+    equal(grid.querySelectorAll('svg').length,2,'nessun accumulo di SVG');
+    assert(!$('vigenere-disk-large').hidden,'fallback ampio');
+    assert(d.documentElement.scrollWidth<=w.innerWidth,'nessun overflow mobile');
+    const ids=[...d.querySelectorAll('[id]')].map(e=>e.id);equal(new Set(ids).size,ids.length,'nessun ID duplicato');
+  },375);
+
+  await scenario('Vigenère: tastiera della tavola e aggiornamento incrementale', async () => {
+    click('lab-cryptography');click('tab-vigenere');
+    const table=$('vigenere-table'),cell=table.querySelector('[data-row="18"][data-col="2"]');
+    cell.focus();cell.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}));
+    equal(d.activeElement,table.querySelector('[data-row="18"][data-col="3"]'),'navigazione tastiera');
+    const row=table.tBodies[0].rows[0];
+    click('vigenere-next');
+    assert(table.tBodies[0].rows[0]===row,'tavola non ricostruita al cambio passo');
+    equal($('vigenere-output').value,'UWLS ECYHG','step non modifica risultato');
+  });
+
+  await scenario('Vigenère: prestazioni N=256, m=256 e L=16.384', async () => {
+    click('lab-cryptography');click('tab-vigenere');
+    const alphabet=Array.from({length:256},(_,i)=>String.fromCodePoint(0x4e00+i)).join('');
+    set('vigenere-alphabet',alphabet);set('vigenere-key',alphabet);set('vigenere-input',alphabet.repeat(64));
+    async function measure(mode) {
+      click('vigenere-'+mode+'-mode');
+      const samples=[];
+      for(let i=0;i<25;i++){
+        const offset=(i*13+1)%256,keyword=alphabet.slice(offset)+alphabet.slice(0,offset);
+        const start=w.performance.now();
+        set('vigenere-key',keyword);
+        await new Promise(resolve=>w.requestAnimationFrame(()=>{$('vigenere-output').getBoundingClientRect();resolve();}));
+        const elapsed=w.performance.now()-start;
+        if(i>=5)samples.push(elapsed);
+        equal($('vigenere-output').value.length,16384,'output non troncato');
+        equal($('vigenere-output').value[0],alphabet[offset],'chiave variata');
+      }
+      const sorted=samples.slice().sort((a,b)=>a-b);
+      return {N:256,m:256,L:16384,warmup:5,samples:20,medianMs:Number(((sorted[9]+sorted[10])/2).toFixed(2)),maxMs:Number(Math.max(...samples).toFixed(2)),nodes:$('vigenere-panel').querySelectorAll('*').length,visibleDisks:mode==='dynamic'?1:$('vigenere-disks-grid').querySelectorAll('svg').length};
+    }
+    metrics.vigenereDynamic=await measure('dynamic');
+    metrics.vigenereMultiple=await measure('multiple');
+    assert($('vigenere-table').querySelectorAll('td').length<=256,'finestra tavola');
+    assert($('vigenere-alignment').tHead.rows[0].cells.length<=81,'finestra allineamento');
+    assert($('vigenere-disks-grid').querySelectorAll('svg').length<=2,'finestra dischi');
   });
 
   await scenario('Cesare: default, chiavi, preset e inversione', async () => {
@@ -566,10 +820,24 @@
     assert(d.documentElement.scrollWidth <= w.innerWidth, `overflow orizzontale: ${d.documentElement.scrollWidth} > ${w.innerWidth}`); click('openrgb'); assert($('rgbdialog').getBoundingClientRect().width <= w.innerWidth, 'dialog fuori viewport'); click('closergb'); click('tab-encoder'); equal(w.getComputedStyle($('encoder')).gridTemplateColumns.split(' ').length, 1, 'colonna encoder');
   }, 375);
 
+  await scenario('Dispense PDF: download con risorsa relativa', async () => {
+    const link = d.querySelector('header a[download][href="docs/steganografia_e_crittografia.pdf"]');
+    assert(link, 'collegamento dispense scaricabili');
+    equal(new URL(link.href).pathname,'/deploy/docs/steganografia_e_crittografia.pdf','percorso relativo');
+    const response=await fetch(link.href);
+    assert(response.ok,'PDF disponibile');
+    equal(response.headers.get('content-type'),'application/pdf','MIME PDF');
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    equal(new TextDecoder().decode(bytes.slice(0,5)),'%PDF-','firma PDF');
+    const guide=await (await fetch('/deploy/guide.html')).text();
+    const documentGuide=new DOMParser().parseFromString(guide,'text/html');
+    assert(documentGuide.querySelector('a[download][href="docs/steganografia_e_crittografia.pdf"]'),'dispense anche nella guida');
+  });
+
   await scenario('Guida: apertura browser e collegamenti relativi', async () => {
     const a = [...d.querySelectorAll('a')].find(el => el.textContent.includes('Guida all’uso')); equal(a.getAttribute('href'), 'guide.html', 'link guida relativo'); equal(new URL(a.href).pathname, '/deploy/guide.html', 'risoluzione guida');
     const url = a.href; await new Promise((resolve, reject) => { const timer = setTimeout(() => reject(Error('Timeout guida')), 5000); frame.onload = () => { clearTimeout(timer); resolve(); }; frame.src = url; });
-    w = frame.contentWindow; d = w.document; $ = id => d.getElementById(id); assert($('analisi') && $('encoder') && $('cesare'), 'sezioni guida'); assert(d.querySelector('nav a[href="#cesare"]'), 'indice crittografia'); equal(d.title, 'Guida SteganoLab — laboratorio di steganografia e crittografia', 'titolo guida'); equal(d.querySelector('header a').getAttribute('href'), 'index.html', 'ritorno relativo'); includes(d.querySelector('header').textContent,'1.0.0','versione guida');
+    w = frame.contentWindow; d = w.document; $ = id => d.getElementById(id); assert($('analisi') && $('encoder') && $('cesare') && $('vigenere'), 'sezioni guida'); assert(d.querySelector('nav a[href="#cesare"]') && d.querySelector('nav a[href="#vigenere"]'), 'indice crittografia'); equal(d.title, 'Guida SteganoLab — laboratorio di steganografia e crittografia (Cesare e Vigenère)', 'titolo guida'); equal(d.querySelector('header a').getAttribute('href'), 'index.html', 'ritorno relativo'); includes(d.querySelector('header').textContent,'1.1.0','versione guida');
     assert(w.performance.getEntriesByType('resource').some(e => new URL(e.name).pathname === '/deploy/style.css'), 'CSS guida non caricato');
   });
 
@@ -722,6 +990,6 @@
     assert(!$('start').disabled, 'nuovo avvio disponibile');
   }, 1000, 'ai-training/benchmark.html');
 
-  const requests = ['/deploy/style.css', '/deploy/crypto.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js', '/deploy/crypto-core.js', '/deploy/crypto-ui.js'];
+  const requests = ['/deploy/style.css', '/deploy/crypto.css', '/deploy/vendor/pako-2.1.0.min.js', '/deploy/png-codec.js', '/deploy/core.js', '/deploy/app.js', '/deploy/crypto-core.js', '/deploy/crypto-shared-ui.js', '/deploy/crypto-ui.js', '/deploy/vigenere-ui.js'];
   await fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests, browser:navigator.userAgent, requests, metrics})});
 })().catch(error => fetch('/results', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tests:[{name:'Harness', ok:false, error:String(error.stack || error)}], browser:navigator.userAgent})}));

@@ -287,6 +287,7 @@ $('load').onclick = () => {
   suspect = artifact(result, w, h, alpha, 'Sospetta sintetica'); for(const p of ['encoff','extoff']){$(p+'x').value=0;$(p+'y').value=0;} reset(); $('brief').textContent = brief + ' Reperto sintetico.'; state('original', describe(original)); state('suspect', describe(suspect)); state('cover', 'Immagine originale condivisa: ' + describe(original)); $('view').value = 'suspect'; $('count').value = 32; autoFit = true; say('Missione avviata'); render();
 };
 function showLaboratory(lab, tab = activeTab) {
+  const enteringCrypto = activeLab !== 'cryptography' && lab === 'cryptography';
   if (activeLab === 'steganography' && activeTab === 'analysis' && (lab !== activeLab || tab !== activeTab)) {
     analysisScroll = {
       original, suspect,
@@ -303,6 +304,7 @@ function showLaboratory(lab, tab = activeTab) {
   for (const [name, button] of Object.entries(labButtons)) button.setAttribute('aria-pressed', String(lab === name));
   $('stegano-tabs').hidden = !stegano;
   cryptoPanel.hidden = stegano;
+  if (enteringCrypto) cryptoPanel.dispatchEvent(new Event('labshow'));
   for (const [name, button] of Object.entries(tabs)) {
     const active = name === activeTab;
     button.setAttribute('aria-selected', String(active));
