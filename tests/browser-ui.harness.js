@@ -215,13 +215,26 @@
   await scenario('Vigenère: Tabula Recta canonica, riga generica e simboli ripetuti', async () => {
     click('lab-cryptography'); click('tab-vigenere');
     const cell=(k,p)=>$('vigenere-table').querySelector('[data-row="'+k+'"][data-col="'+p+'"]');
+    const background=(k,p)=>w.getComputedStyle(cell(k,p)).backgroundColor;
+    const header=(scope,index)=>$('vigenere-table').querySelector('th[scope="'+scope+'"] button[data-index="'+index+'"]');
+    const outlined=button=>w.getComputedStyle(button).outlineStyle==='solid'&&w.getComputedStyle(button).outlineWidth==='2px';
     equal(cell(18,2).textContent,'U','cella canonica S/C');
     equal(cell(18,2).getAttribute('aria-pressed'),'true','cella attiva');
+    await wait(()=>background(18,0)!==background(0,0)&&background(0,2)!==background(0,0),'sfondi riga e colonna visibili');
+    assert(background(18,2)!==background(18,0)&&background(18,2)!==background(0,2),'cella attiva distinta dagli assi');
+    equal($('vigenere-table').querySelectorAll('td[data-row-active="true"]').length,26,'riga evidenziata interamente');
+    equal($('vigenere-table').querySelectorAll('td[data-col-active="true"]').length,26,'colonna evidenziata interamente');
+    assert(outlined(header('row',18))&&outlined(header('col',2)),'contorno delle intestazioni attive');
+    assert(!outlined(header('row',0))&&!outlined(header('col',0)),'intestazioni inattive senza contorno');
     click('vigenere-transfer'); equal($('vigenere-output').value,'CIAO MONDO','decifratura');
     equal(cell(18,2).getAttribute('aria-pressed'),'true','stessa cella in decifratura');
     equal($('vigenere-formula').textContent,'(20 − 18) mod 26 = 2','formula inversa');
     const text=$('vigenere-output').value;
     cell(25,2).click(); equal($('vigenere-trace-source').textContent,'Esempio dalla tavola','esempio da cella');
+    equal(cell(18,0).parentElement.dataset.rowActive,'false','riga precedente deselezionata');
+    equal(cell(25,0).parentElement.dataset.rowActive,'true','nuova riga evidenziata');
+    assert(!outlined(header('row',18))&&outlined(header('row',25))&&outlined(header('col',2)),'contorno segue selezione');
+    await wait(()=>background(18,0)===background(0,0)&&background(25,0)!==background(0,0),'evidenziazione segue la selezione');
     includes($('vigenere-trace-explanation').textContent,'non utilizzato nella chiave','shift estraneo');
     equal($('vigenere-trace-key-position').textContent,'—','nessuna posizione inventata');
     equal($('vigenere-output').value,text,'tavola non modifica output');
@@ -242,7 +255,15 @@
     await wait(fits,'tavola A-Z completa senza scorrimento');
     equal(table.tBodies[0].rows.length,26,'26 righe');
     equal(table.tHead.rows[0].cells.length,27,'26 colonne e indice');
-    table.querySelector('[data-row="18"][data-col="2"]').click();
+    table.querySelector('[data-row="4"][data-col="7"]').click();
+    const background=(k,p)=>w.getComputedStyle(table.querySelector('[data-row="'+k+'"][data-col="'+p+'"]')).backgroundColor;
+    await wait(()=>background(4,0)!==background(0,0)&&background(0,7)!==background(0,0)&&background(18,0)===background(0,0)&&background(0,2)===background(0,0),'assi aggiornati in vista estesa');
+    assert(background(4,7)!==background(4,0)&&background(4,7)!==background(0,7),'cella selezionata distinta in vista estesa');
+    for (const [scope,index] of [['row',4],['col',7]]) {
+      const style=w.getComputedStyle(table.querySelector('th[scope="'+scope+'"] button[data-index="'+index+'"]'));
+      equal(style.outlineWidth,'2px','contorno intestazione in vista estesa');
+      equal(style.outlineColor,'rgb(255, 209, 102)','colore contorno intestazione');
+    }
     equal($('vigenere-output').value,output,'selezione conserva output');
     click('vigenere-table-expand');
     assert(!dialog.open&&panel.parentElement===$('vigenere-exploration'),'pannello ripristinato');

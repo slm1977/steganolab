@@ -262,7 +262,12 @@
 #vigenere-table th[scope="col"] button { color: #8ee5da; }
 #vigenere-table td button { color: #a4e6b5; }
 #vigenere-table [data-row-active="true"], #vigenere-table [data-col-active="true"] { background: #31424d; }
-#vigenere-table button[aria-pressed="true"] { outline: 2px solid #ffd166; outline-offset: -2px; background: #40545d; color: #fff; font-weight: bold; }
+#vigenere-table [data-row-active="true"] > button { background: #505c45; border-color: #9c9566; }
+#vigenere-table [data-col-active="true"] > button { background: #32616b; border-color: #6ea6ae; }
+#vigenere-table th[data-row-active="true"] > button,
+#vigenere-table th[data-col-active="true"] > button,
+#vigenere-table button[aria-pressed="true"] { outline: 2px solid #ffd166; outline-offset: -2px; }
+#vigenere-table button[aria-pressed="true"] { background: #40545d; color: #fff; font-weight: bold; }
 #vigenere-table-range { width:100%; }
 /* I dischi Vigenère condividono la geometria e le classi dei settori di Cesare. */
 #vigenere-panel .crypto-disk { display:block;width:100%;max-width:480px;height:auto;margin:auto;user-select:none; }
