@@ -1,5 +1,12 @@
 # Changelog
 
+## In sviluppo
+- Estesi alla copertura dell’encoder lo stato visibile di caricamento, il selettore di file e il comando di rimozione condizionato alla disponibilità dell’immagine.
+- Aumentato a 10 milioni di pixel il limite delle immagini PNG RGB e RGBA.
+- Caricamento manuale come modalità iniziale di analisi; comandi di rimozione attivi solo quando il rispettivo reperto è caricato.
+- Stato di caricamento sempre visibile per originale e sospetta, con nome e dimensioni del reperto effettivamente disponibile.
+- Chiariti i ruoli di originale e sospetta nel caricamento manuale, con avviso presso la raccolta automatica quando manca la sospetta.
+
 ## 1.1.0 — Cifrario di Vigenère
 - Dispense di steganografia e crittografia scaricabili dalla barra degli strumenti e dalla guida.
 - Sottoschede crittografiche con stato indipendente.

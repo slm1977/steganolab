@@ -14,9 +14,9 @@ Apri <http://127.0.0.1:8000/> e interrompi il server con Ctrl+C. Non esporre il 
 
 ## Inizia
 
-1. In **Steganalizzare**, avvia una missione sintetica oppure scegli **Caricamento manuale** e carica originale e/o sospetta. Per confrontare e usare XOR servono entrambe, delle stesse dimensioni.
+1. In **Steganalizzare**, parti da **Caricamento manuale**, selezionato all’avvio, oppure scegli Missioni e avvia una missione sintetica. Carica in Sospetta PNG l’immagine da analizzare e da cui estrarre i bit. Lo stato visibile di ciascun reperto indica se l’immagine è caricata, con nome e dimensioni. Originale PNG è il riferimento facoltativo per il confronto; per usare XOR servono entrambe, delle stesse dimensioni.
 2. Confronta le immagini, osserva Differenze e piani di bit, clicca un pixel e usa le frecce. Raccogli i bit della sospetta anche quando non sono cambiati, manualmente o con l'estrazione automatica; decodifica e annota osservazioni e ipotesi nella relazione.
-3. In **Steganografare** usa l'originale corrente, scegli una delle otto PNG di esempio oppure carica una copertura dal PC. Scegli canali, bit e scansione, inserisci un testo UTF-8 e genera la PNG; per una figura usa l’editor delle maschere di bit. Ricarica il risultato per controllarlo. I controlli di visualizzazione, estrazione ed encoder sono indipendenti.
+3. In **Steganografare** usa l'originale corrente, scegli una delle otto PNG di esempio oppure carica una copertura dal PC. Lo stato della copertura mostra nome e dimensioni, con il comando di rimozione attivo quando è presente l’immagine. Scegli canali, bit e scansione, inserisci un testo UTF-8 e genera la PNG; per una figura usa l’editor delle maschere di bit. Ricarica il risultato per controllarlo. I controlli di visualizzazione, estrazione ed encoder sono indipendenti.
 
 La raccolta è limitata a 65.536 bit; la schermata ne mostra in anteprima i primi 512. La esploratore UTF-8 e l'esploratore RGBA aiutano a interpretare valori e bit; l'esploratore è una simulazione e non modifica il reperto.
 
@@ -45,7 +45,7 @@ Con la chiave `D` l’algoritmo equivale a Cesare con chiave 3. Con `ALGORITMIA`
 
 ## Formati e limiti
 
-Sono supportate PNG statiche non interlacciate **RGB (tipo 2) e RGBA (tipo 6), a 8 bit per canale**, fino a 4.000.000 pixel e 64 MiB per file. Sono rifiutati palette, scala di grigi, profondità diverse da 8, trasparenza `tRNS`, APNG e interlacciamento Adam7. Non usare JPEG o altre conversioni che modificano i pixel.
+Sono supportate PNG statiche non interlacciate **RGB (tipo 2) e RGBA (tipo 6), a 8 bit per canale**, fino a 10.000.000 pixel e 64 MiB per file. Sono rifiutati palette, scala di grigi, profondità diverse da 8, trasparenza `tRNS`, APNG e interlacciamento Adam7. Non usare JPEG o altre conversioni che modificano i pixel.
 
 RGB ha 24 piani e nessun canale A reale; RGBA ne ha 32, anche se tutti i pixel sono opachi. A=0 è trasparente, A=255 opaco. Il codec PNG locale usa Pako 2.1.0 vendorizzato e conserva i byte dei pixel non premoltiplicati, inclusi i valori RGB sotto A=0, e il tipo RGB/RGBA nell'esportazione del reperto. Il byte A=255 nel buffer RGB è solo padding. La premoltiplicazione può invece perdere valori RGB o arrotondarli, specialmente a bassa opacità: Canvas serve solo a visualizzare, non ad acquisire o esportare i dati steganografici.
 

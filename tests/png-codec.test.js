@@ -103,7 +103,23 @@ mustReject(Buffer.alloc(64*1024*1024+1),/troppo grande/);
 mustReject(split.subarray(0,-1),/troncato|Lunghezza|incompleto/);
 const badCrc = Buffer.from(split); badCrc[20] ^= 1; mustReject(badCrc,/CRC/);
 const hugeChunk = Buffer.from(split); hugeChunk.writeUInt32BE(0x7fffffff,8); mustReject(hugeChunk,/Lunghezza/);
-for (const [w,h] of [[0,1],[1,0],[4000001,1],[2001,2000],[0xffffffff,1]]) mustReject(png([chunk('IHDR',ihdr(w,h)),chunk('IEND')]),/Dimensioni/);
+for (const [w,h] of [[0,1],[1,0],[10000001,1],[4001,2500],[0xffffffff,1]]) mustReject(png([chunk('IHDR',ihdr(w,h)),chunk('IEND')]),/Dimensioni/);
+// Limite esatto di 10 megapixel, con round trip lossless per entrambi i formati.
+for (const colorType of [2,6]) {
+  const width = 4000, height = 2500;
+  const data = new Uint8ClampedArray(width * height * 4);
+  const alphaValue = colorType === 2 ? 255 : 128;
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = 173; data[i+1] = 135; data[i+2] = 185; data[i+3] = alphaValue;
+  }
+  data.set([1,2,3,colorType === 2 ? 255 : 0], data.length - 4);
+  const decoded = codec.decode(codec.encode({width,height,colorType,data}));
+  assert.equal(decoded.width, width);
+  assert.equal(decoded.height, height);
+  assert.equal(decoded.colorType, colorType);
+  assert.ok(Buffer.from(decoded.data.buffer).equals(Buffer.from(data.buffer)), 'round trip a 10 megapixel');
+}
+assert.throws(() => codec.encode({width:4001,height:2500,colorType:6,data:new Uint8Array(4)}), /Dimensioni.*10 milioni/);
 for (const type of [0,3,4,1,5,7]) mustReject(png([chunk('IHDR',ihdr(1,1,type)),chunk('IEND')]),/Tipo colore/);
 for (const depth of [1,2,4,16]) mustReject(png([chunk('IHDR',ihdr(1,1,2,depth)),chunk('IEND')]),/Profondità/);
 mustReject(png([chunk('IHDR',ihdr(1,1,6,8,1)),chunk('IEND')]),/interlacciato/);
@@ -127,7 +143,7 @@ mustReject(withZ(Buffer.concat([z,Buffer.of(0)])),/superflui/);
 mustReject(withZ(Buffer.concat([z,zlib.deflateSync(Buffer.alloc(0))])),/superflui/);
 mustReject(withZ(zlib.gzipSync(Buffer.from([0,5,6,7,8]))),/zlib/);
 const damage=Buffer.from(z);damage[2]^=255;mustReject(withZ(damage),/DEFLATE|Adler|Dimensione/);
-for (const image of [null,{}, {width:0,height:1,colorType:2,data:new Uint8Array(4)}, {width:4000001,height:1,colorType:2,data:new Uint8Array(4)}, {width:1,height:1,colorType:3,data:new Uint8Array(4)}, {width:1,height:1,colorType:6,bitDepth:16,data:new Uint8Array(4)}, {width:1,height:1,colorType:6,hasAlpha:false,data:new Uint8Array(4)}, {width:1,height:1,colorType:2,data:Uint8Array.of(1,2,3,0)}, {width:1,height:1,colorType:6,data:[1,2,3,4]}, {width:1,height:1,colorType:6,data:new Uint8Array(3)}]) assert.throws(()=>codec.encode(image));
+for (const image of [null,{}, {width:0,height:1,colorType:2,data:new Uint8Array(4)}, {width:10000001,height:1,colorType:2,data:new Uint8Array(4)}, {width:1,height:1,colorType:3,data:new Uint8Array(4)}, {width:1,height:1,colorType:6,bitDepth:16,data:new Uint8Array(4)}, {width:1,height:1,colorType:6,hasAlpha:false,data:new Uint8Array(4)}, {width:1,height:1,colorType:2,data:Uint8Array.of(1,2,3,0)}, {width:1,height:1,colorType:6,data:[1,2,3,4]}, {width:1,height:1,colorType:6,data:new Uint8Array(3)}]) assert.throws(()=>codec.encode(image));
 // Simula il caricamento browser senza require/module e senza rete.
 const context = vm.createContext({Uint8Array,Uint8ClampedArray,Uint32Array,ArrayBuffer,Math,Number,Object,Error,String});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../vendor/pako-2.1.0.min.js'),'utf8'),context);

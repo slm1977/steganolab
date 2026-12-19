@@ -4,7 +4,7 @@ Destinatari: liceo, anche senza programmazione. Durata indicativa: 60–90 minut
 
 ## Preparazione del docente
 
-Aprire [il laboratorio](../index.html) e [la guida per studenti](../guide.html) in un browser moderno. Non serve un servizio remoto; un server statico locale è opzionale, come descritto nel [README](../README.md). Preparare eventualmente PNG statiche RGB o RGBA a 8 bit, non interlacciate, entro 64 MiB e 4 milioni di pixel. Palette, scala di grigi, `tRNS`, APNG, Adam7 e altre profondità sono rifiutati. Non usare JPEG per conservare i bit.
+Aprire [il laboratorio](../index.html) e [la guida per studenti](../guide.html) in un browser moderno. Non serve un servizio remoto; un server statico locale è opzionale, come descritto nel [README](../README.md). Preparare eventualmente PNG statiche RGB o RGBA a 8 bit, non interlacciate, entro 64 MiB e 10 milioni di pixel. Palette, scala di grigi, `tRNS`, APNG, Adam7 e altre profondità sono rifiutati. Non usare JPEG per conservare i bit.
 
 ## Percorso per studenti
 

@@ -16,7 +16,7 @@
 })(globalThis, function (pako) {
   'use strict';
   if (!pako || !pako.Inflate || !pako.deflate) throw new Error('Pako 2.1.0 non disponibile');
-  const MAX_PIXELS = 4000000, MAX_FILE_BYTES = 64 * 1024 * 1024, MAX_CHUNKS = 100000;
+  const MAX_PIXELS = 10000000, MAX_FILE_BYTES = 64 * 1024 * 1024, MAX_CHUNKS = 100000;
   const SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
   const crcTable = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -33,7 +33,7 @@
   function write32(a, i, v) { a[i] = v >>> 24; a[i + 1] = v >>> 16; a[i + 2] = v >>> 8; a[i + 3] = v; }
   function dimensions(width, height) {
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 0x7fffffff || height > 0x7fffffff || width * height > MAX_PIXELS) {
-      throw new Error('Dimensioni PNG non valide: massimo 4 milioni di pixel');
+      throw new Error('Dimensioni PNG non valide: massimo 10 milioni di pixel');
     }
   }
   function bytesOf(input) {

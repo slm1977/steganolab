@@ -4,7 +4,7 @@ const C = Stegano, canvas = $('canvas'), reference = $('reference');
 let generatedPair = null;
 let original = null, suspect = null, mask = null, bits = '', selected = [0, 0];
 let bitSources = [];
-let mode = 'mission', step = 0, autoFit = true, zoom = 1, planeBuffer = null;
+let mode = null, step = 0, autoFit = true, zoom = 1, planeBuffer = null;
 const generation = {original: 0, suspect: 0, mask: 0};
 const tabs = { analysis: $('tab-analysis'), encoder: $('tab-encoder') };
 const panels = { analysis: $('analysis'), encoder: $('encoder') };
@@ -25,7 +25,18 @@ function describe(item) {
 }
 function download(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 function downloadPng(item, name) { download(new Blob([PngCodec.encode(item)], {type: 'image/png'}), name); }
-function state(id, text) { $(id + 'state').textContent = text; }
+function state(id, text, phase = '') {
+  $(id + 'state').textContent = text;
+  const status = $(id + '-load-status');
+  if (!status) return;
+  const item = id === 'suspect' ? suspect : original;
+  $('clear' + id).disabled = !item;
+  status.dataset.state = item ? 'loaded' : phase || 'empty';
+  if (item) status.textContent = `✓ Immagine caricata · ${item.name} · ${item.width} × ${item.height} px`;
+  else if (phase === 'loading') status.textContent = 'Caricamento in corso…';
+  else if (phase === 'error') status.textContent = 'Caricamento fallito · nessuna immagine caricata';
+  else status.textContent = 'Nessuna immagine caricata';
+}
 function invalidate(...slots) { for (const slot of slots) generation[slot]++; }
 function byteCharacters(values){const out=[];for(let i=0;i<values.length;){const b=values[i],n=b<128?1:b>=194&&b<=223?2:b>=224&&b<=239?3:b>=240&&b<=244?4:0;if(!n){out[i++]='non valido';continue;}const seq=values.slice(i,i+n);if(!seq.slice(1).every((v,j)=>v>=128&&v<=191&&!(j===0&&((b===224&&v<160)||(b===237&&v>159)||(b===240&&v<144)||(b===244&&v>143))))){out[i++]='non valido';continue;}if(seq.length<n){while(i<values.length)out[i++]='in attesa';break;}let cp=b&(n===1?127:n===2?31:n===3?15:7);for(const v of seq.slice(1))cp=(cp<<6)|(v&63);const c=String.fromCodePoint(cp);for(let j=0;j<n-1;j++)out[i+j]='→';out[i+n-1]=cp===32?'SP':cp===10?'LF':cp===13?'CR':cp===9?'TAB':cp<32||cp>=127&&cp<=159?'U+'+cp.toString(16).toUpperCase().padStart(4,'0'):c;i+=n;}return out;}
 function showBits() {
@@ -48,16 +59,18 @@ function setMode(next, preserve = false) {
   invalidate('original', 'suspect'); mode = next;
   document.querySelector(`input[name="mode"][value="${next}"]`).checked = true;
   $('missioncontrols').hidden = next !== 'mission'; $('manualcontrols').hidden = next !== 'manual';
-  if (!preserve) { generatedPair = null; original = null; suspect = null; state('original', 'Nessun file selezionato.'); state('suspect', 'Nessun file selezionato.'); state('cover', 'Nessuna immagine originale caricata.'); $('brief').textContent = next === 'manual' ? 'Carica uno o entrambi i reperti.' : 'Scegli e avvia una missione.'; }
+  if (!preserve) { generatedPair = null; original = null; suspect = null; state('original', 'Nessuna immagine caricata.'); state('suspect', 'Nessuna immagine caricata.'); state('cover', 'Nessuna immagine originale caricata.'); $('brief').textContent = next === 'manual' ? 'Carica uno o entrambi i reperti.' : 'Scegli e avvia una missione.'; }
   else { state('original', original ? describe(original) : 'Nessun originale.'); state('suspect', suspect ? describe(suspect) : 'Nessuna sospetta.'); }
   reset(); autoFit = true; say(''); render();
 }
 document.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = () => setMode(r.value));
 async function loadFile(id, slot, file) {
   if (!file) return; const token = ++generation[slot], stateId = id === 'coverfile' ? 'cover' : id === 'maskfile' ? 'mask' : id;
-  if (slot === 'original') { generatedPair = null; original = null; state(id === 'coverfile' ? 'original' : 'cover', 'Nessuna immagine originale caricata.'); if (id === 'coverfile') { invalidate('suspect'); suspect = null; state('suspect', 'Nessuna sospetta.'); } }
+  const sharedStateId = slot === 'original' ? (id === 'coverfile' ? 'original' : 'cover') : null;
+  if (slot === 'original') { generatedPair = null; original = null; if (id === 'coverfile') { invalidate('suspect'); suspect = null; state('suspect', 'Nessuna sospetta.'); } }
   else if (slot === 'suspect') { generatedPair = null; suspect = null; } else mask = null;
-  state(stateId, `Caricamento: ${file.name}…`);
+  state(stateId, `Caricamento: ${file.name}…`, 'loading');
+  if (sharedStateId) state(sharedStateId, `Caricamento: ${file.name}…`, 'loading');
   if (slot !== 'mask') { reset(); autoFit = true; $('brief').textContent = mode === 'manual' ? 'Reperti caricati manualmente.' : 'Immagine originale caricata nel laboratorio.'; }
   say(''); render();
   try {
@@ -66,10 +79,16 @@ async function loadFile(id, slot, file) {
     const item = {...PngCodec.decode(buffer), name: file.name};
     if (slot === 'original') original = item; else if (slot === 'suspect') suspect = item; else mask = item;
     state(stateId, 'Caricato: ' + describe(item));
-    if (slot === 'original') state(id === 'coverfile' ? 'original' : 'cover', 'Immagine originale condivisa: ' + describe(item));
+    if (sharedStateId) state(sharedStateId, 'Immagine originale condivisa: ' + describe(item));
     if (slot !== 'mask') { $('view').value = suspect ? 'suspect' : 'original'; autoFit = true; }
     render();
-  } catch (error) { if (token !== generation[slot]) return; state(stateId, `Errore: ${file.name} · ${error.message}`); say(error.message); render(); }
+  } catch (error) {
+    if (token !== generation[slot]) return;
+    const message = `Errore: ${file.name} · ${error.message}`;
+    state(stateId, message, 'error');
+    if (sharedStateId) state(sharedStateId, message, 'error');
+    say(error.message); render();
+  }
 }
 for (const [id, slot] of [['original', 'original'], ['suspect', 'suspect'], ['coverfile', 'original']]) {
   $(id).onchange = e => { const file = e.target.files[0]; e.target.value = ''; if (file) { if (id === 'coverfile' && mode === 'mission') setMode('manual'); loadFile(id, slot, file); } };
@@ -89,15 +108,15 @@ for(let k=0;k<exampleNames.length;k++){
  const button=document.createElement('button');button.type='button';button.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px';
  const img=document.createElement('img');img.src=url;img.alt='';img.width=120;img.height=75;img.style.background='repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0/16px 16px';
  button.append(img,document.createTextNode(exampleNames[k]+' · '+(k<5?'RGB':'RGBA')));
- button.onclick=async()=>{const token=++exampleRequest;try{const response=await fetch(url);if(!response.ok)throw Error('HTTP '+response.status);const blob=await response.blob();if(token!==exampleRequest)return;if(mode==='mission')setMode('manual');await loadFile('coverfile','original',new File([blob],filename,{type:'image/png'}));}catch(e){if(token===exampleRequest)state('cover','Errore nel caricamento dell’immagine di esempio: '+e.message);}};
+ button.onclick=async()=>{const token=++exampleRequest;state('cover',`Caricamento: ${filename}…`,'loading');try{const response=await fetch(url);if(!response.ok)throw Error('HTTP '+response.status);const blob=await response.blob();if(token!==exampleRequest)return;if(mode==='mission')setMode('manual');await loadFile('coverfile','original',new File([blob],filename,{type:'image/png'}));}catch(e){if(token===exampleRequest)state('cover','Errore nel caricamento dell’immagine di esempio: '+e.message,'error');}};
  const link=document.createElement('a');link.href=url;link.download=filename;link.textContent='Scarica PNG';tile.append(button,link);$('coverexamples').append(tile);
 }
 
 function clearSlot(slot) {
   if (slot === 'original' || slot === 'suspect') generatedPair = null;
   invalidate(slot);
-  if (slot === 'original') { generatedPair = null; original = null; state('original', 'Nessun file selezionato.'); state('cover', 'Nessuna immagine originale caricata.'); }
-  else if (slot === 'suspect') { suspect = null; state('suspect', 'Nessun file selezionato.'); } else { mask = null; state('mask', 'Nessun file selezionato.'); }
+  if (slot === 'original') { generatedPair = null; original = null; state('original', 'Nessuna immagine caricata.'); state('cover', 'Nessuna immagine originale caricata.'); }
+  else if (slot === 'suspect') { suspect = null; state('suspect', 'Nessuna immagine caricata.'); } else { mask = null; state('mask', 'Nessun file selezionato.'); }
   if (slot !== 'mask') { reset(); autoFit = true; } say(''); render();
 }
 $('clearoriginal').onclick = $('clearcover').onclick = () => clearSlot('original'); $('clearsuspect').onclick = () => clearSlot('suspect');
@@ -140,7 +159,17 @@ function updateControls() {
   $('capacity').textContent = `Capacità: ${maxBytes.toLocaleString('it-IT')} byte · Utilizzati: ${bytes.toLocaleString('it-IT')} byte · ${remaining>=0?'Ancora disponibili: '+remaining.toLocaleString('it-IT'):'Capacità superata di '+(-remaining).toLocaleString('it-IT')} byte`;
   $('capacity').classList.toggle('overcapacity',remaining<0);
   const n = offsetCapacity('extoff',suspect,$('scan').value,$('order').value); $('extractcapacity').textContent = `Capacità: ${n} bit · ${Math.floor(n / 8)} byte completi. Raccolta automatica: massimo 65536 bit.`;
-  refreshGeneration(); $('extract').disabled=!suspect||!n; $('extoffpick').disabled=!suspect; $('encoffpick').disabled=!original; markOffset();
+  refreshGeneration(); $('extract').disabled=!suspect||!n; $('extoffpick').disabled=!suspect; $('encoffpick').disabled=!original;
+  const reminder = $('extract-reminder');
+  let reminderText = '';
+  if (!suspect) {
+    if (mode === 'mission') reminderText = 'Avvia una missione oppure carica una Sospetta PNG in Caricamento manuale.';
+    else if (original) reminderText = 'Hai caricato solo l’originale. Per estrarre i bit, carica l’immagine nel campo «Sospetta PNG».';
+    else reminderText = 'Per raccogliere i bit, carica l’immagine da analizzare nel campo «Sospetta PNG».';
+  }
+  reminder.hidden = !reminderText;
+  if (reminder.textContent !== reminderText) reminder.textContent = reminderText;
+  markOffset();
 }
 function fitZoom() {
   const items = (comparable()?[original,suspect]:[current()]).filter(Boolean); if (!items.length || panels.analysis.hidden) return;
@@ -434,4 +463,4 @@ for(const id of ['includeText','includePlanes'])$(id).addEventListener('change',
 $('encode').onclick=()=>{try{const p=generationPlan();let data=applyBinaryPlanes(original.data,p.planes,original.hasAlpha);if(p.useText)data=C.encode(data,original.width,original.height,$('encorder').value,$('encscan').value,Number($('encbit').value),$('message').value,original.hasAlpha,...offset('encoff',original,$('encscan').value));created(data,'reperto.png');}catch(e){say(e.message);}};
 md.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();const b=$(k==='y'||e.shiftKey?'maskredo':'maskundo');if(!b.disabled)b.click();}});
 
-drawRGB(); $('load').click();
+drawRGB(); setMode('manual');

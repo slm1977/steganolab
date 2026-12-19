@@ -66,11 +66,15 @@
     catch (e) { tests.push({name, ok: false, error: String(e.message || e)}); }
   }
 
-  await scenario('Avvio, missione iniziale e risorse relative', async () => {
-    equal($('status').textContent, 'Missione avviata', 'stato iniziale'); equal($('canvas').width, 32, 'larghezza missione');
+  await scenario('Avvio, caricamento manuale iniziale e risorse relative', async () => {
+    equal([...d.querySelectorAll('input[name="mode"]')].map(radio => radio.value).join(','), 'manual,mission', 'ordine delle modalità');
+    equal(d.querySelector('input[name="mode"]:checked').value, 'manual', 'modalità iniziale');
+    assert(!$('manualcontrols').hidden && $('missioncontrols').hidden, 'caricamento manuale visibile');
+    assert($('clearoriginal').disabled && $('clearsuspect').disabled && $('extract').disabled, 'controlli iniziali disabilitati');
+    includes($('stats').textContent, 'Nessun reperto', 'banco di analisi vuoto');
     assert(!$('analysis').hidden && $('encoder').hidden, 'scheda iniziale');
     includes(d.title, 'crittografia', 'titolo laboratorio');
-    equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent).softwareVersion, '1.1.0', 'versione JSON-LD'); includes($('brief').textContent, 'Sella', 'descrizione');
+    equal(JSON.parse(d.querySelector('script[type="application/ld+json"]').textContent).softwareVersion, '1.1.0', 'versione JSON-LD'); includes($('brief').textContent, 'Carica', 'descrizione');
     const links = [...d.querySelectorAll('script[src],link[rel=stylesheet]')].filter(el => !el.getAttribute('src')?.startsWith('/hook'));
     assert(links.length >= 5, 'risorse mancanti');
     for (const el of links) { const raw = el.getAttribute('src') || el.getAttribute('href'); assert(!/^(\/|[a-z]+:)/i.test(raw), 'URL non relativo: ' + raw); }
@@ -80,6 +84,7 @@
   });
 
   await scenario('Navigazione laboratori, stato LSB e focus', async () => {
+    mode('mission'); click('load');
     const before = w.eval('({original, suspect})');
     click('nextstep'); $('notes').value = 'Osservazione sintetica'; click('extract'); click('decode');
     set('x', 5); set('y', 3); set('zoom', Math.log(12));
@@ -579,6 +584,7 @@
   });
 
   await scenario('Banco di estrazione: decodifica e risultato fissi sopra il dettaglio bit', async () => {
+    mode('mission'); click('load');
     const details = $('bytepanel'), summary = details.querySelector('summary');
     assert(!details.open, 'dettaglio inizialmente chiuso');
     click('extract'); click('decode');
@@ -608,6 +614,7 @@
   });
 
   await scenario('Cambio missione, guida guidata e reset manuale', async () => {
+    mode('mission'); click('load');
     click('nextstep'); includes($('guide').textContent, '2 / 6', 'passo'); $('notes').value = 'nota'; click('extract');
     set('mission', 3, 'change'); click('load'); equal($('canvas').width, 64, 'missione figura'); includes($('guide').textContent, '1 / 6', 'reset passo'); equal($('notes').value, '', 'reset note'); includes($('bitsummary').textContent, '0 bit', 'reset bit');
     mode('manual'); assert($('missioncontrols').hidden && !$('manualcontrols').hidden, 'controlli manuali'); includes($('stats').textContent, 'Nessun reperto', 'reset immagini');
@@ -624,17 +631,66 @@
     await uploaded('suspect', file('rgb2.png', rgb)); assert(![...$('order').options].some(o => o.value.includes('A')), 'A rimasto disponibile su RGB'); equal($('order').value, 'RGB', 'fallback da A');
   });
 
+  await scenario('Estrazione: avviso sospetta mancante e ruoli dei reperti', async () => {
+    const reminder=$('extract-reminder');
+    const originalStatus=$('original-load-status'), suspectStatus=$('suspect-load-status');
+    assert(!reminder.hidden&&$('extract').disabled,'assenza iniziale di reperti');
+    assert($('clearoriginal').disabled&&$('clearsuspect').disabled,'rimozioni inizialmente disabilitate');
+    for (const status of [originalStatus, suspectStatus]) {
+      equal(status.dataset.state,'empty','stato iniziale');
+      includes(status.textContent,'Nessuna immagine caricata','reperto assente');
+      assert(status.getBoundingClientRect().height>0,'stato visibile a dettaglio chiuso');
+    }
+    includes(reminder.textContent,'Sospetta PNG','indicazione del campo');
+    includes($('original-label').textContent,'facoltativo','ruolo originale');
+    includes($('suspect-purpose').textContent,'anche senza originale','ruolo sospetta');
+    const data=png(4,2,pixels(4,2),false);
+    await uploaded('original',file('riferimento.png',data));
+    equal(originalStatus.dataset.state,'loaded','originale caricata');
+    assert(!$('clearoriginal').disabled&&$('clearsuspect').disabled,'rimuovi solo originale');
+    equal(w.getComputedStyle($('original')).fontSize,'0px','testo nativo nascosto');
+    assert(parseFloat(w.getComputedStyle($('original'),'::file-selector-button').fontSize)>0,'selettore file leggibile');
+    includes(originalStatus.textContent,'riferimento.png · 4 × 2 px','nome e dimensioni originali');
+    equal(suspectStatus.dataset.state,'empty','sospetta ancora assente');
+    assert(!reminder.hidden&&$('extract').disabled,'solo originale');
+    includes(reminder.textContent,'solo l’originale','avviso specifico');
+    await uploaded('suspect',file('sospetta.png',data));
+    equal(suspectStatus.dataset.state,'loaded','sospetta caricata');
+    assert(!$('clearoriginal').disabled&&!$('clearsuspect').disabled,'entrambi i comandi attivi');
+    equal(w.getComputedStyle($('suspect')).fontSize,'0px','testo nativo nascosto per sospetta');
+    includes(suspectStatus.textContent,'sospetta.png · 4 × 2 px','nome e dimensioni sospetta');
+    assert(reminder.hidden&&!$('extract').disabled,'sospetta disponibile');
+    equal(reminder.textContent,'','avviso precedente rimosso');
+    set('extoffx',100);assert($('extract').disabled&&reminder.hidden,'offset invalido non è sospetta mancante');
+    set('extoffx',0);click('clearoriginal');
+    equal(originalStatus.dataset.state,'empty','originale rimossa');
+    assert($('clearoriginal').disabled&&!$('clearsuspect').disabled,'rimuovi solo sospetta');
+    equal(suspectStatus.dataset.state,'loaded','sospetta conservata');
+    assert(reminder.hidden&&!$('extract').disabled,'estrazione con sola sospetta');
+    click('clearsuspect');assert(!reminder.hidden&&$('extract').disabled,'sospetta rimossa');
+    equal(suspectStatus.dataset.state,'empty','stato dopo rimozione');
+    assert($('clearoriginal').disabled&&$('clearsuspect').disabled,'rimozioni disabilitate');
+    mode('mission');includes(reminder.textContent,'Avvia una missione','avviso modalità missione');
+    click('load');assert(reminder.hidden&&!$('extract').disabled,'missione ripristinata');
+  },375);
+
   await scenario('Upload non PNG e recupero dopo errore', async () => {
     mode('manual'); upload('suspect', file('rotto.png', new Uint8Array([0, 1, 2])));
     await wait(() => $('suspectstate').textContent.startsWith('Errore:'), 'rifiuto PNG'); assert($('extract').disabled, 'estrazione abilitata dopo errore');
+    equal($('suspect-load-status').dataset.state,'error','errore visibile');
+    assert($('clearsuspect').disabled,'rimozione disabilitata dopo errore');
     await uploaded('suspect', file('valido.png', png(2, 1, pixels(2, 1), false))); assert(!$('extract').disabled, 'upload valido dopo errore');
+    equal($('suspect-load-status').dataset.state,'loaded','recupero dopo errore');
+    upload('suspect',file('rotto.png',new Uint8Array([0,1,2])));
+    await wait(() => $('suspect-load-status').dataset.state==='error','sostituzione fallita');
+    assert($('extract').disabled&&$('clearsuspect').disabled,'nessun reperto utilizzabile dopo sostituzione fallita');
   });
 
   await scenario('Race upload: rimozione, sostituzione e cambio modalità', async () => {
     mode('manual'); const originalArrayBuffer = w.File.prototype.arrayBuffer; let release;
     w.File.prototype.arrayBuffer = function () { if (this.name === 'lento.png') return new Promise(resolve => { release = () => originalArrayBuffer.call(this).then(resolve); }); return originalArrayBuffer.call(this); };
     const slow = () => file('lento.png', png(2, 1, pixels(2, 1), false));
-    upload('suspect', slow()); assert(release, 'lettura differita non avviata'); click('clearsuspect'); release(); await new Promise(r => setTimeout(r, 50)); includes($('suspectstate').textContent, 'Nessun file', 'rimozione durante upload');
+    upload('suspect', slow()); assert(release, 'lettura differita non avviata'); equal($('suspect-load-status').dataset.state,'loading','lettura in corso'); assert($('clearsuspect').disabled,'rimozione disabilitata durante upload'); release(); await wait(()=>$('suspect-load-status').dataset.state==='loaded','lettura completata'); assert(!$('clearsuspect').disabled,'rimozione disponibile'); click('clearsuspect'); equal($('suspect-load-status').dataset.state,'empty','stato senza reperto dopo rimozione');
     release = null; upload('suspect', slow()); await uploaded('suspect', file('veloce.png', png(3, 1, pixels(3, 1), false))); release(); await new Promise(r => setTimeout(r, 50)); includes($('suspectstate').textContent, 'veloce.png', 'ultimo upload prevale'); equal($('canvas').width, 3, 'immagine sostituita');
     release = null; upload('suspect', slow()); mode('mission'); click('load'); release(); await new Promise(r => setTimeout(r, 50)); equal($('canvas').width, 32, 'missione non sovrascritta'); includes($('suspectstate').textContent, 'sintetica', 'reperto missione');
   });
@@ -649,6 +705,7 @@
   });
 
   await scenario('Sei missioni storiche: estrazione testo e piani immagine dalla UI', async () => {
+    mode('mission');
     const textCases = [
       {mission: 0, order: 'RGB', scan: 'row', bit: 0, text: 'CIAO'},
       {mission: 1, order: 'G', scan: 'row', bit: 0, text: 'FARO'},
@@ -683,6 +740,7 @@
   });
 
   await scenario('Missione 007, canale A, estrazione e decodifica', async () => {
+    mode('mission');
     set('mission', 6, 'change'); click('load'); includes($('brief').textContent, 'trasparenza', 'missione 007');
     // I buffer canonici, non i pixel Canvas premoltiplicati, sono la fonte di verità.
     const pair = w.eval('({original, suspect})'), a = pair.original, b = pair.suspect;
@@ -728,6 +786,42 @@
     await uploaded('suspect', file('opaca-ricaricata.png', blob)); set('order', 'A'); set('scan', 'row'); set('extractbit', 0); set('count', 8); click('extract'); click('decode'); equal($('decoded').textContent, 'A', 'estrazione RGBA ricaricata');
   });
 
+  await scenario('Encoder: stato copertura, selezione file e rimozione condivisa', async () => {
+    click('tab-encoder');
+    const status = $('cover-load-status'), originalStatus = $('original-load-status');
+    equal(status.dataset.state, 'empty', 'copertura inizialmente assente');
+    assert($('clearcover').disabled && status.getBoundingClientRect().height > 0, 'rimozione disabilitata e stato visibile');
+    equal(w.getComputedStyle($('coverfile')).fontSize, '0px', 'testo nativo nascosto');
+    assert(parseFloat(w.getComputedStyle($('coverfile'), '::file-selector-button').fontSize) > 0, 'selettore leggibile');
+
+    const data = png(4, 2, pixels(4, 2), false);
+    await uploaded('coverfile', file('copertura.png', data), 'cover');
+    includes(status.textContent, 'copertura.png · 4 × 2 px', 'nome e dimensioni');
+    assert(status.dataset.state === 'loaded' && !$('clearcover').disabled, 'copertura caricata');
+    assert(originalStatus.dataset.state === 'loaded' && !$('clearoriginal').disabled, 'originale condivisa');
+    click('clearcover');
+    assert(status.dataset.state === 'empty' && $('clearcover').disabled && $('encoderfields').disabled, 'copertura rimossa');
+    assert(originalStatus.dataset.state === 'empty' && $('clearoriginal').disabled, 'originale condivisa rimossa');
+
+    click('tab-analysis');
+    await uploaded('original', file('riferimento.png', data));
+    click('tab-encoder');
+    includes(status.textContent, 'riferimento.png · 4 × 2 px', 'copertura proveniente da analisi');
+    assert(!$('clearcover').disabled, 'rimozione disponibile');
+    upload('coverfile', file('corrotto.png', new Uint8Array([0, 1, 2])));
+    await wait(() => status.dataset.state === 'error', 'errore copertura');
+    assert($('clearcover').disabled && originalStatus.dataset.state === 'error' && $('clearoriginal').disabled, 'copertura indisponibile dopo errore');
+
+    $('coverexamples').querySelector('button').click();
+    await wait(() => status.dataset.state === 'loaded', 'caricamento esempio');
+    includes(status.textContent, 'paesaggio-marino.png', 'nome esempio');
+    assert(!$('clearcover').disabled && originalStatus.dataset.state === 'loaded', 'esempio condiviso');
+    click('tab-analysis');
+    click('clearoriginal');
+    click('tab-encoder');
+    assert(status.dataset.state === 'empty' && $('clearcover').disabled, 'rimozione da analisi sincronizzata');
+  }, 375);
+
   await scenario('Encoder testo UTF-8 su A, export e ricarica PNG', async () => {
     click('tab-encoder'); const data = pixels(8, 2, i => [0, 128, 255, 1][i % 4]); await uploaded('coverfile', file('cover.png', png(8, 2, data)), 'cover');
     set('encorder', 'A'); set('encbit', 0); set('message', 'é'); includes($('capacity').textContent, 'Capacità: 2 byte · Utilizzati: 2 byte · Ancora disponibili: 0 byte', 'capacità UTF-8'); await generateAndDownload();
@@ -770,6 +864,7 @@
   });
 
   await scenario('Zoom, click geometrico, frecce e griglia', async () => {
+    mode('mission'); click('load');
     set('zoom', Math.log(10)); assert($('canvas').parentElement.classList.contains('gridded'), 'griglia a zoom elevato'); const r = $('canvas').getBoundingClientRect();
     $('canvas').dispatchEvent(new w.MouseEvent('click', {bubbles:true, clientX:r.left + 2.5 * r.width / $('canvas').width, clientY:r.top + 3.5 * r.height / $('canvas').height})); equal($('x').value, '2', 'click X'); equal($('y').value, '3', 'click Y');
     $('canvas').dispatchEvent(new w.KeyboardEvent('keydown', {bubbles:true, key:'ArrowRight'})); equal($('x').value, '3', 'freccia destra'); $('canvas').dispatchEvent(new w.KeyboardEvent('keydown', {bubbles:true, key:'ArrowUp'})); equal($('y').value, '2', 'freccia su');
@@ -777,6 +872,7 @@
   });
 
   await scenario('Zoom frazionario, click ai bordi e resize manuale/automatico', async () => {
+    mode('mission'); click('load');
     set('zoom', Math.log(3.375)); const canvas = $('canvas'), reference = $('reference');
     const scale = parseFloat(canvas.style.width) / canvas.width;
     assert(scale > 3 && scale < 4 && Math.abs(scale - Math.round(scale)) > 0.1, 'zoom non frazionario');
@@ -806,13 +902,14 @@
   });
 
   await scenario('Esploratore RGBA: bit, riferimento e indipendenza', async () => {
+    mode('mission'); click('load');
     const before = $('pixel').textContent; click('openrgb'); assert($('rgbdialog').open, 'dialog RGBA');
     const alpha = $('rgbcontrols').querySelectorAll('.rgbrow')[3], input = alpha.querySelector('input[type=number]'); input.value = '0'; input.dispatchEvent(new w.Event('change', {bubbles:true})); includes($('rgbcurrenttext').textContent, '128, 128, 128, 0', 'alfa cambiato');
     alpha.querySelector('button[title^="Bit 0"]').click(); includes($('rgbcurrenttext').textContent, '128, 128, 128, 1', 'bit alfa'); click('rgbpin'); alpha.querySelector('button[title^="Bit 7"]').click(); click('rgbreset'); includes($('rgbcurrenttext').textContent, '128, 128, 128, 1', 'ripristino'); click('closergb'); equal($('pixel').textContent, before, 'pixel non modificato');
   });
 
-  await scenario('Reload completo ripristina la missione iniziale', async () => {
-    mode('manual'); await uploaded('suspect', file('temp.png', png(2,1,pixels(2,1),false))); $('notes').value = 'temporanea'; await fresh(); includes($('brief').textContent, 'Sella', 'missione iniziale'); equal($('notes').value, '', 'note non persistite'); equal($('canvas').width, 32, 'dimensioni iniziali');
+  await scenario('Reload completo ripristina il caricamento manuale', async () => {
+    mode('manual'); await uploaded('suspect', file('temp.png', png(2,1,pixels(2,1),false))); $('notes').value = 'temporanea'; await fresh(); equal(d.querySelector('input[name=mode]:checked').value,'manual','modalità iniziale'); includes($('stats').textContent,'Nessun reperto','nessun reperto dopo reload'); equal($('notes').value, '', 'note non persistite'); assert($('clearoriginal').disabled&&$('clearsuspect').disabled&&$('extract').disabled,'controlli iniziali');
   });
 
   await scenario('Responsive a 375px: colonne, dialog e overflow', async () => {
