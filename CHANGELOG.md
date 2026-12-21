@@ -1,6 +1,7 @@
 # Changelog
 
 ## In sviluppo
+- Aggiunte le icone informative accanto ai titoli dei banchi di steganografia e crittografia e degli esploratori, con descrizioni didattiche accessibili tramite puntatore, tastiera e tocco.
 - Evidenziate la riga e la colonna della cella attiva nella Tabula Recta, con un contorno marcato sulle rispettive intestazioni anche nella vista estesa.
 - Estesi alla copertura dell’encoder lo stato visibile di caricamento, il selettore di file e il comando di rimozione condizionato alla disponibilità dell’immagine.
 - Aumentato a 10 milioni di pixel il limite delle immagini PNG RGB e RGBA.

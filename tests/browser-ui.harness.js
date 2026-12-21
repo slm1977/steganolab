@@ -83,6 +83,46 @@
     for (const entry of w.performance.getEntriesByType('resource')) equal(new URL(entry.name).origin, location.origin, 'risorsa esterna');
   });
 
+  await scenario('Guida contestuale ai titoli e agli esploratori', async () => {
+    const tipFor = title => title.matches('summary, legend')
+      ? title.querySelector('.info-trigger')
+      : title.parentElement.querySelector('.info-trigger');
+    const bubbleFor = trigger => $(trigger.getAttribute('aria-describedby'));
+    const hover = (trigger, type) => trigger.dispatchEvent(new w.PointerEvent(type, {pointerType:'mouse'}));
+    for (const title of d.querySelectorAll('h2, h3, legend, summary, .crypto-editors > section > .heading-with-info > label')) {
+      const trigger = tipFor(title);
+      assert(trigger && bubbleFor(trigger)?.textContent.trim(), 'Descrizione mancante: ' + title.textContent);
+    }
+    const trigger = tipFor(d.querySelector('#analysis h2'));
+    const tooltip = bubbleFor(trigger);
+    hover(trigger, 'pointerenter');
+    assert(!tooltip.hidden, 'tooltip al passaggio del mouse');
+    hover(trigger, 'pointerleave');
+    await wait(() => tooltip.hidden, 'chiusura all’uscita del mouse');
+    trigger.focus(); assert(!tooltip.hidden, 'tooltip da tastiera');
+    trigger.dispatchEvent(new w.KeyboardEvent('keydown', {bubbles:true, key:'Escape'}));
+    assert(tooltip.hidden, 'chiusura con Escape');
+    const details = $('bytepanel'), summary = details.querySelector('summary');
+    tipFor(summary).click(); assert(!details.open, 'tooltip senza apertura del dettaglio');
+    summary.click(); assert(details.open, 'il riepilogo resta utilizzabile');
+    mode('mission'); click('load'); set('view','plane','change');
+    assert(tipFor($('viewtitle')), 'tooltip conservato al cambio della vista');
+    click('tab-encoder'); click('lab-cryptography'); click('tab-vigenere');
+    const inputLabel = $('vigenere-input-label');
+    const inputTip = tipFor(inputLabel);
+    click('vigenere-transfer');
+    assert(tipFor(inputLabel) === inputTip, 'tooltip conservato al cambio dell’operazione');
+    click('openrgb');
+    const modalTip = tipFor($('rgbtitle'));
+    modalTip.focus();
+    const modalBubble = bubbleFor(modalTip);
+    assert(!modalBubble.hidden && modalBubble.closest('dialog') === $('rgbdialog'), 'tooltip nella finestra modale');
+    const rect = modalBubble.getBoundingClientRect();
+    assert(rect.left >= 0 && rect.right <= w.innerWidth && rect.top >= 0 && rect.bottom <= w.innerHeight, 'tooltip entro la finestra');
+    click('closergb');
+    await wait(() => modalBubble.hidden, 'chiusura tooltip con finestra');
+  }, 375);
+
   await scenario('Navigazione laboratori, stato LSB e focus', async () => {
     mode('mission'); click('load');
     const before = w.eval('({original, suspect})');

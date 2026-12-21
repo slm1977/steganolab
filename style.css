@@ -106,3 +106,46 @@ button{font-size:.875rem;line-height:1.3;padding:.36rem .62rem;margin:.12rem;bor
 }
 .filefield input[type="file"]:hover { background: #2e5360; }
 #analysis #extract-reminder { color: #ffd166; margin: .45rem 0; }
+.heading-with-info {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+  min-width: 0;
+}
+.heading-with-info > :is(h2, h3, label) { min-width: 0; overflow-wrap: anywhere; }
+.info-trigger {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid #63798a;
+  border-radius: 50%;
+  background: #101923;
+  color: #8ee5da;
+  font: italic 700 .95rem/1 Georgia, serif;
+  cursor: help;
+}
+:is(summary, legend) > .info-trigger { margin-inline-start: .45rem; }
+.info-trigger:hover, .info-trigger:focus-visible {
+  background: #245a62;
+  border-color: #8ee5da;
+}
+.info-trigger:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+.info-bubble {
+  position: fixed;
+  z-index: 100;
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 1rem);
+  overflow: auto;
+  padding: .8rem .9rem;
+  border: 1px solid #8ee5da;
+  border-radius: .55rem;
+  background: #182938;
+  color: #e6eef6;
+  box-shadow: 0 6px 24px #0008;
+  font: 400 .875rem/1.5 system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}

@@ -20,6 +20,8 @@ Apri <http://127.0.0.1:8000/> e interrompi il server con Ctrl+C. Non esporre il 
 
 La raccolta è limitata a 65.536 bit; la schermata ne mostra in anteprima i primi 512. La esploratore UTF-8 e l'esploratore RGBA aiutano a interpretare valori e bit; l'esploratore è una simulazione e non modifica il reperto.
 
+Le icone **i** accanto ai titoli spiegano lo scopo delle sezioni e delle finestre didattiche. Passa il puntatore sull’icona, raggiungila con Tab oppure toccala sullo schermo per leggere il suggerimento. Premi Esc o seleziona un altro punto della pagina per chiuderlo.
+
 ## Crittografia — Cifrario di Cesare
 
 All’avvio è visibile **Steganografia → Steganalizzare**. Premi **Crittografia** per aprire il banco di Cesare, anche senza immagini. Le sottoschede Cesare e Vigenère conservano ciascuna il proprio lavoro. Tornando a un laboratorio ritrovi l’ultima sottoscheda attiva e lo stato della sessione.
